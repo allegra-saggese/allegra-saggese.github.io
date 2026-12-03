@@ -38,11 +38,6 @@ noindex: true
   }
   .chart { width: 100%; }
 
-  .placeholder-flag {
-    display: inline-block; font-size: 0.65em; color: #C0390C;
-    border: 1px solid #C0390C; border-radius: 4px; padding: 0.1em 0.5em; margin-left: 0.5em;
-    vertical-align: middle; font-weight: normal;
-  }
   .placeholder-panel {
     border: 1px dashed #cfc6b8; border-radius: 8px; padding: 2.5em 1em;
     text-align: center; color: #999; font-size: 0.8em;
@@ -65,7 +60,7 @@ noindex: true
   <p class="project-card__desc">Analysis of the income elasticity and potential bunching effects of the breadwinner norm, documented by Bertrand, Kamenica &amp; Pan (2015). I study the gap in both labor hours and income between heterosexual married households. Early analysis suggests when household income is no longer a binding constraint, there are significant reductions of female work hours.</p>
 
   <div class="project-fig">
-    <h3>Bunching at 50% by husband's income quintile <span class="placeholder-flag">placeholder data</span></h3>
+    <h3>Bunching at 50% by husband's income quintile</h3>
     <div id="bunch-controls"></div>
     <div id="chart-bunching" class="chart"></div>
     <div class="caption">Wife's share of couple labor earnings. Pick a quintile (Q1 lowest, Q5 highest) to compare the observed density (black) with the polynomial counterfactual (red dashed); the shaded band marks the 50% threshold. The lower panel shows the slope of the counterfactual density in each quintile: the distribution tilts from rising in Q1 to falling in Q5. IPUMS USA, 1980–2024.</div>
