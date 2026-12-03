@@ -4,117 +4,193 @@ title: "Data"
 permalink: /data/
 author_profile: true
 hide_title: true
+sitemap: false
+noindex: true
 ---
 
 {% include base_path %}
 
 <style>
-  .data-github-link { color: #E91E8C; }
-  .data-github-link:hover { color: #C0390C; }
+  .data-intro { font-size: 0.85em; }
+  .data-intro a { color: #C0390C; }
 
-  .data-section { margin-bottom: 3em; }
-  .data-section h2 { margin-bottom: 0.3em; }
-  .data-section__desc { font-size: 0.85em; color: #555; margin-bottom: 1.2em; }
+  .project-card {
+    background: #fff;
+    border: 1px solid #e8e2d8;
+    border-radius: 12px;
+    padding: 1.5em 1.6em 1.2em;
+    margin: 0 0 2.5em;
+    box-shadow: 0 2px 14px rgba(1, 22, 39, 0.05);
+  }
+  .project-card__tag {
+    font-size: 0.62em; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #888; margin-bottom: 0.3em;
+  }
+  .project-card h2 { margin: 0 0 0.3em; font-size: 1.15em; border: 0; }
+  .project-card__desc { font-size: 0.82em; color: #555; margin-bottom: 1.4em; }
 
-  .data-featured-png {
-    width: 100%;
-    border-radius: 10px;
-    margin-bottom: 0.5em;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
-    background: #f7f3ef;
-    padding: 0.75em;
-    box-sizing: border-box;
+  .project-fig { margin: 0 0 1.8em; }
+  .project-fig:last-child { margin-bottom: 0.4em; }
+  .project-fig h3 { font-size: 0.9em; margin: 0 0 0.5em; }
+  .project-fig img { width: 100%; display: block; border-radius: 8px; }
+  .project-fig figcaption, .project-fig .caption {
+    font-size: 0.75em; color: #777; margin-top: 0.5em; line-height: 1.45;
   }
-  .data-featured-caption {
-    font-size: 0.78em;
-    color: #777;
-    margin-bottom: 1.5em;
+  .chart { width: 100%; }
+
+  .placeholder-flag {
+    display: inline-block; font-size: 0.65em; color: #C0390C;
+    border: 1px solid #C0390C; border-radius: 4px; padding: 0.1em 0.5em; margin-left: 0.5em;
+    vertical-align: middle; font-weight: normal;
+  }
+  .placeholder-panel {
+    border: 1px dashed #cfc6b8; border-radius: 8px; padding: 2.5em 1em;
+    text-align: center; color: #999; font-size: 0.8em;
   }
 
-  #chart-dual-earner {
-    margin-bottom: 0.5em;
-    background: #f7f3ef;
-    border-radius: 10px;
-    padding: 1em 1em 0.5em;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
-  }
-  .chart-caption {
-    font-size: 0.78em;
-    color: #777;
-    margin-bottom: 1em;
-  }
-
-  .data-thumbs {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1em;
-    margin-top: 1em;
-  }
-  .data-thumb img {
-    width: 100%;
-    border-radius: 6px;
-    display: block;
-  }
-  .data-thumb-caption {
-    font-size: 0.72em;
-    color: #777;
-    margin-top: 0.3em;
-  }
+  /* Vega radio bindings */
+  #bunch-controls { font-size: 0.8em; margin: 0 0 0.6em; }
+  #bunch-controls label, #bunch-controls span, #bunch-controls input { display: inline; width: auto; margin: 0; }
+  #bunch-controls .vega-bind-name { font-weight: 600; margin-right: 0.8em; }
+  #bunch-controls .vega-bind-radio label { margin: 0 1em 0 0.25em; cursor: pointer; }
+  #bunch-controls input { accent-color: #011627; cursor: pointer; vertical-align: middle; }
 </style>
 
-<p style="font-size:0.85em;">Data visualizations from work-in-progress research. Source code available on <a href="https://github.com/allegra-saggese" class="data-github-link">GitHub</a> or via request.</p>
+<p class="data-intro">Data visualizations from work-in-progress research. Source code available on <a href="https://github.com/allegra-saggese">GitHub</a> or via request.</p>
 
-<div class="data-section">
+<!-- Project 1 -->
+<section class="project-card">
+  <div class="project-card__tag">Labor &middot; Household &middot; IPUMS USA</div>
   <h2>Gender norms and joint household labor choices</h2>
-  <p class="data-section__desc">Analysis of the income elasticity and potential bunching effects of the breadwinner norm, documented by Bertrand et al (2015). I study the gap in both labor hours and income between heterosexual married households. Early analysis suggests when household income is no longer a binding constraint, there are significant reductions of female work hours.</p>
+  <p class="project-card__desc">Analysis of the income elasticity and potential bunching effects of the breadwinner norm, documented by Bertrand, Kamenica &amp; Pan (2015). I study the gap in both labor hours and income between heterosexual married households. Early analysis suggests when household income is no longer a binding constraint, there are significant reductions of female work hours.</p>
 
-  <!-- Featured: bunching density PNG -->
-  <img class="data-featured-png"
-       src="{{ base_path }}/images/data-female-lab/t2-bunching-density-by-quintile.png"
-       alt="Wife's share of couple labor earnings, bunching density by husband's income quintile">
-  <div class="data-featured-caption">
-    Wife's share of couple labor earnings, by husband's income quintile (Q1 lowest, Q5 highest). Observed density (black) vs. polynomial counterfactual (red dashed). Shaded region marks the 50% threshold. IPUMS USA, 1980–2024.
+  <div class="project-fig">
+    <h3>Bunching at 50% by husband's income quintile <span class="placeholder-flag">placeholder data</span></h3>
+    <div id="bunch-controls"></div>
+    <div id="chart-bunching" class="chart"></div>
+    <div class="caption">Wife's share of couple labor earnings. Pick a quintile (Q1 lowest, Q5 highest) to compare the observed density (black) with the polynomial counterfactual (red dashed); the shaded band marks the 50% threshold. The lower panel shows the slope of the counterfactual density in each quintile: the distribution tilts from rising in Q1 to falling in Q5. IPUMS USA, 1980–2024.</div>
   </div>
 
-  <!-- Interactive Vega-Lite: dual earner share by quintile -->
-  <div id="chart-dual-earner"></div>
-  <div class="chart-caption">Share of married couples where both spouses work, by husband's income quintile, 1980–2024. Source: IPUMS USA. Hover for exact values.</div>
+  <div class="project-fig">
+    <h3>Dual-earner share by husband's income quintile</h3>
+    <div id="chart-dual-earner" class="chart"></div>
+    <div class="caption">Share of married couples where both spouses work, by husband's income quintile, 1980–2024. Source: IPUMS USA. Hover for exact values.</div>
+  </div>
 
-  <!-- BKP era comparison -->
-  <figure style="max-width:680px; margin: 2em auto 0;">
+  <figure class="project-fig">
+    <h3>Has the 0.5 cliff changed?</h3>
     <img src="{{ base_path }}/images/data-female-lab/bkp-era-comparison.png"
-         alt="Has the 0.5 cliff changed? BKP era vs 10 years on"
-         style="width:100%; border-radius:10px; display:block; background:#f7f3ef; padding:0.75em; box-sizing:border-box; box-shadow:0 2px 16px rgba(0,0,0,0.08);">
-    <figcaption style="font-size:0.78em; color:#777; margin-top:0.5em; text-align:center;">
-      The spike at 50% — where wives' earnings equal husbands' — persists a decade after Bertrand, Kamenica &amp; Pan (2015). Young couples, triangular-kernel density, same sample construction as BKP Figure 1.
-    </figcaption>
+         alt="Has the 0.5 cliff changed? BKP era vs 10 years on">
+    <figcaption>The spike at 50%, where wives' earnings equal husbands', persists a decade after Bertrand, Kamenica &amp; Pan (2015). Young couples, triangular-kernel density, same sample construction as BKP Figure 1.</figcaption>
   </figure>
-</div>
+</section>
+
+<!-- Project 2 -->
+<section class="project-card">
+  <div class="project-card__tag">Environment &middot; Agriculture &middot; FOIA records</div>
+  <h2>Slaughterhouse locations from FOIA records</h2>
+  <p class="project-card__desc">Maps of slaughterhouse facilities assembled from Freedom of Information Act requests.</p>
+  <div class="placeholder-panel">Maps forthcoming</div>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
 <script>
-(function() {
-  var spec = {
+(function () {
+  var base = "{{ base_path }}";
+  var axisCfg = {
+    "view": {"stroke": null},
+    "axis": {"grid": true, "gridColor": "#eee", "labelFontSize": 11, "titleFontSize": 12, "titleFontWeight": "normal"}
+  };
+  var quintiles = ["Q1", "Q2", "Q3", "Q4", "Q5"];
+
+  // OLS slope of counterfactual on share (cov/var), scaled to pp per 10 pp of wife's share.
+  function olsSlope(groupby) {
+    return [
+      {"joinaggregate": [{"op": "mean", "field": "share", "as": "mx"}, {"op": "mean", "field": "counterfactual", "as": "my"}], "groupby": groupby},
+      {"calculate": "(datum.share - datum.mx) * (datum.counterfactual - datum.my)", "as": "sxy"},
+      {"calculate": "(datum.share - datum.mx) * (datum.share - datum.mx)", "as": "sxx"},
+      {"aggregate": [{"op": "sum", "field": "sxy", "as": "sxy"}, {"op": "sum", "field": "sxx", "as": "sxx"}], "groupby": groupby},
+      {"calculate": "datum.sxy / datum.sxx / 10", "as": "slope"}
+    ];
+  }
+
+  function bunchingSpec(w) {
+    return {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": {"url": base + "/files/data-bunching-density.json"},
+      "params": [{
+        "name": "q", "value": "Q1",
+        "bind": {"input": "radio", "options": quintiles, "name": "Husband income quintile", "element": "#bunch-controls"}
+      }],
+      "vconcat": [
+        {
+          "width": w, "height": 260,
+          "transform": [{"filter": "datum.quintile === q"}],
+          "layer": [
+            {
+              "data": {"values": [{"x0": 0.475, "x1": 0.525}]},
+              "mark": {"type": "rect", "color": "#ddd", "opacity": 0.6},
+              "encoding": {"x": {"field": "x0", "type": "quantitative", "scale": {"domain": [0.25, 0.75], "nice": false}}, "x2": {"field": "x1"}}
+            },
+            {
+              "mark": {"type": "line", "color": "#111", "strokeWidth": 1.6},
+              "encoding": {
+                "x": {"field": "share", "type": "quantitative", "title": "Wife's share of couple labor earnings", "scale": {"domain": [0.25, 0.75], "nice": false}, "axis": {"values": [0.3, 0.4, 0.5, 0.6, 0.7], "format": ".1f"}},
+                "y": {"field": "observed", "type": "quantitative", "title": "% of couples per 0.01 bin"},
+                "tooltip": [
+                  {"field": "share", "title": "Wife's share", "format": ".2f"},
+                  {"field": "observed", "title": "Observed %", "format": ".2f"},
+                  {"field": "counterfactual", "title": "Counterfactual %", "format": ".2f"}
+                ]
+              }
+            },
+            {
+              "mark": {"type": "line", "color": "#b2182b", "strokeDash": [4, 3], "strokeWidth": 1.6},
+              "encoding": {
+                "x": {"field": "share", "type": "quantitative"},
+                "y": {"field": "counterfactual", "type": "quantitative"}
+              }
+            },
+            {
+              "transform": olsSlope([]).concat([
+                {"calculate": "'Counterfactual slope: ' + format(datum.slope, '+.2f') + ' pp per 10 pp'", "as": "label"}
+              ]),
+              "mark": {"type": "text", "align": "left", "baseline": "top", "fontSize": 12, "color": "#b2182b", "x": 8, "y": 4},
+              "encoding": {"text": {"field": "label"}}
+            }
+          ]
+        },
+        {
+          "width": w, "height": 110,
+          "transform": olsSlope(["quintile"]),
+          "mark": {"type": "bar", "cornerRadius": 2},
+          "encoding": {
+            "x": {"field": "quintile", "type": "nominal", "sort": quintiles, "title": null, "axis": {"labelAngle": 0}},
+            "y": {"field": "slope", "type": "quantitative", "title": "Counterfactual slope"},
+            "color": {"condition": {"test": "datum.quintile === q", "value": "#b2182b"}, "value": "#d9cfc4"},
+            "tooltip": [{"field": "quintile", "title": "Quintile"}, {"field": "slope", "title": "Slope", "format": "+.2f"}]
+          }
+        }
+      ],
+      "config": axisCfg
+    };
+  }
+
+  var dualSpec = {
     "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-    "width": 680,
+    "width": "container",
     "height": 280,
-    "data": {"url": "/files/data-dual-earner-quintile.json"},
+    "autosize": {"type": "fit-x", "contains": "padding"},
+    "data": {"url": base + "/files/data-dual-earner-quintile.json"},
     "encoding": {
       "x": {"field": "year", "type": "quantitative", "axis": {"format": "d", "title": "Year"}},
-      "y": {
-        "field": "dual_earner_share", "type": "quantitative",
-        "axis": {"format": ".0%", "title": "Share both spouses working"},
-        "scale": {"zero": false}
-      },
+      "y": {"field": "dual_earner_share", "type": "quantitative", "axis": {"format": ".0%", "title": "Share both spouses working"}, "scale": {"zero": false}},
       "color": {
         "field": "quintile", "type": "nominal",
-        "scale": {
-          "domain": ["Q1","Q2","Q3","Q4","Q5"],
-          "range": ["#d4a5c9","#c06dab","#a0389a","#6e1f6b","#3b0a3d"]
-        },
-        "legend": {"title": "Husband income quintile"}
+        "scale": {"domain": quintiles, "range": ["#d4a5c9", "#c06dab", "#a0389a", "#6e1f6b", "#3b0a3d"]},
+        "legend": {"title": "Husband income quintile", "orient": "bottom"}
       },
       "tooltip": [
         {"field": "year", "type": "quantitative", "title": "Year"},
@@ -123,15 +199,29 @@ hide_title: true
       ]
     },
     "layer": [
-      {"mark": {"type": "line", "point": false, "strokeWidth": 2}},
+      {"mark": {"type": "line", "strokeWidth": 2}},
       {"mark": {"type": "point", "opacity": 0, "size": 100},
-       "selection": {"hover": {"type": "single", "on": "mouseover", "nearest": true}}}
+       "params": [{"name": "hover", "select": {"type": "point", "on": "pointerover", "nearest": true}}]}
     ],
-    "config": {
-      "view": {"stroke": null},
-      "axis": {"grid": true, "gridColor": "#eee", "labelFontSize": 11, "titleFontSize": 12}
-    }
+    "config": axisCfg
   };
-  vegaEmbed('#chart-dual-earner', spec, {actions: false, renderer: 'svg'});
+
+  var opts = {actions: false, renderer: "svg"};
+  var bunchEl = document.getElementById("chart-bunching");
+  var lastW = 0, view = null;
+  function drawBunching() {
+    var w = Math.max(260, bunchEl.clientWidth - 70);
+    if (Math.abs(w - lastW) < 20) return;
+    lastW = w;
+    var q = view ? view.signal("q") : "Q1";
+    if (view) view.finalize();
+    document.getElementById("bunch-controls").innerHTML = "";
+    var spec = bunchingSpec(w);
+    spec.params[0].value = q;
+    vegaEmbed("#chart-bunching", spec, opts).then(function (r) { view = r.view; }).catch(console.error);
+  }
+  drawBunching();
+  window.addEventListener("resize", function () { clearTimeout(drawBunching.t); drawBunching.t = setTimeout(drawBunching, 200); });
+  vegaEmbed("#chart-dual-earner", dualSpec, opts).catch(console.error);
 })();
 </script>

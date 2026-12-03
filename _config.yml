@@ -10,8 +10,8 @@
 locale                   : "en-US"
 title                    : "Allegra Saggese"
 title_separator          : "-"
-name                     : &name "Your Name"
-description              : &description " description "
+name                     : &name "Allegra Saggese"
+description              : &description "Economics PhD student at UC Santa Cruz studying firms, mining and the environment in developing economies."
 url                      : https://allegra-saggese.github.io # the base hostname & protocol for your site e.g. "https://[your GitHub username].github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
 repository               : "allegra-saggese/allegra-saggese.github.io"
@@ -24,9 +24,9 @@ author:
   avatar           : "2019-headshot.png"
   #name             : "Your Sidebar Name"
   pronouns         : # example: "she/her"  
-  bio              : "PhD student, economics."
+  bio              : "PhD student, economics<br>UC Santa Cruz"
   #location         : " "
-  employer         : "UC Santa Cruz"
+  employer         : 
   uri              : # URL
   email            : "absagges@ucsc.edu" 
 
@@ -185,6 +185,8 @@ exclude:
   - Rakefile
   - README
   - tmp
+  - CONTRIBUTING.md
+  - markdown_generator
   - vendor
 keep_files:
   - .git
@@ -219,9 +221,6 @@ collections:
     output: true
     permalink: /:collection/:path/
   publications:
-    output: true
-    permalink: /:collection/:path/
-  portfolio:
     output: true
     permalink: /:collection/:path/
   talks:
