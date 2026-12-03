@@ -86,7 +86,7 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
   (`/_sass/_sidebar.scss`)
 
 ### 9) Teaching page
-- `/_pages/teaching.html` (nav label `Learning`) carries the teaching statement and resource links, including a sample syllabus with community and AI-use policy: `/files/sample-syllabus.pdf`, with an editable `/files/sample-syllabus-template.rtf`. Update both together.
+- `/_pages/teaching.html` (nav label `Learning`) carries the teaching statement and resource links, including a sample syllabus with community and AI-use policy: `/files/sample-syllabus.pdf`, with its LaTeX source `/files/sample-syllabus.tex`. Update both together.
 
 ### 10) Template configuration behavior changes
 - Updated publication category groups and labels to project-specific taxonomy (`/_config.yml`).
@@ -96,7 +96,7 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
 ## Maintenance Notes (for future updates)
 
 ### 1) Update the CV
-1. Add the new CV PDF to `/files/` (the current file is `06-26-saggese-CV.pdf`; the older `2026-02-Saggese-CV.pdf` is kept but no longer linked. Pick one naming convention and stick to it).
+1. Add the new CV PDF to `/files/` (the current file is `06-26-saggese-CV.pdf`; update the links in `_pages/index.md` and `_data/navigation.yml`).
 1. Update the homepage CV link in `/_pages/index.md`.
 1. Search for old CV filenames and replace any remaining references:
    ```bash
@@ -184,7 +184,6 @@ Externally hosted Shiny app:
 
 
 
-![Academic Pages template example](images/homepage.png "Academic Pages template example")
 
 # Getting Started
 
