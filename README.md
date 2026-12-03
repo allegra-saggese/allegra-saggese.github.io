@@ -67,12 +67,9 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
   - placeholder/description helper styles
 
 ### 7) Navigation and information architecture changes
-- Renamed top-level nav labels (`/_data/navigation.yml`):
-  - `Publications` -> `Research`
-  - `Talks` -> `Public opinion`
-  - `Teaching` -> `Learning`
-- Added new `Data` tab and page (`/_data/navigation.yml`, `/_pages/data.html`).
-- Disabled several default template links (Portfolio, Blog Posts, CV, Guide) in nav (`/_data/navigation.yml`).
+- Top-level nav (`/_data/navigation.yml`): `Publications` (`/publications/`), `Writing` (`/writing/`, page `/_pages/writing.html`; `/talks/` redirects there), `Learning` (`/teaching/`), `CV` (links the CV PDF).
+- `Data` page (`/_pages/data.html`, `/data/`) is unlisted: not in the nav, `noindex`, excluded from the sitemap.
+- Page scripts must use `/* */` comments, not `//`: the `compress` layout puts each page on one line in production.
 - Replaced stock About page flow with homepage-first profile page (`/_pages/index.md`) and about redirects.
 
 ### 8) Page-level component styling additions
