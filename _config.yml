@@ -84,7 +84,7 @@ publication_category:
   publications:
     title: 'Peer reviewed'
   other:
-    title: 'Policy writing'
+    title: 'Policy reports'
 
 # Site Settings
 teaser                   :  # filename of teaser fallback teaser image placed in /images/, .e.g. "500x300.png"
