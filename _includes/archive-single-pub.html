@@ -4,7 +4,7 @@
   <p class="pub-item__head">
     <span class="pub-item__title" itemprop="headline">
       {% if pub_link %}<a href="{% if pub_link contains '://' %}{{ pub_link }}{% else %}{{ base_path }}{{ pub_link }}{% endif %}" target="_blank" rel="noopener">{{ post.title }}</a>{% else %}{{ post.title }}{% endif %}</span>
-    {%- if post.date %} <span class="pub-item__date">&middot; {{ post.date | date: "%B %Y" }}</span>{% endif %}
+    {%- if post.status %} <span class="pub-item__date">&middot; {{ post.status }}</span>{% elsif post.date %} <span class="pub-item__date">&middot; {{ post.date | date: "%B %Y" }}</span>{% endif %}
   </p>
   {% if post.excerpt %}<div class="pub-item__desc" itemprop="description">{{ post.excerpt | markdownify }}</div>{% endif %}
 </article>

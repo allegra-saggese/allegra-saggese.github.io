@@ -78,13 +78,13 @@ author:
 # NOTE CHANGES TO THE PUBLICATION CATEGORIES - will need to see if other code needs to be fixed up to match this 
 publication_category:
   drafts:
-    title: 'WIP'
+    title: 'Work in progress'
   manuscripts:
     title: 'Working papers'    
   publications:
     title: 'Peer reviewed'
   other:
-    title: 'Policy work'
+    title: 'Policy writing'
 
 # Site Settings
 teaser                   :  # filename of teaser fallback teaser image placed in /images/, .e.g. "500x300.png"
