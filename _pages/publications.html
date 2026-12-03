@@ -10,6 +10,8 @@ hide_title: true
 {% include base_path %}
 
 <style>
+  .pub-section { margin: 1.6em 0 0.2em; }
+  .pub-rule { margin: 0 0 0.7em; }
   .pub-item { margin: 0 0 1.2em; }
   .pub-item__head { margin: 0; font-size: 0.875em; line-height: 1.4; }
   .pub-item__title { font-weight: 600; }
@@ -30,7 +32,7 @@ hide_title: true
         {% continue %}
       {% endif %}
       {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
+        <h2 class="pub-section">{{ category[1].title }}</h2><hr class="pub-rule" />
         {% assign title_shown = true %}
       {% endunless %}
       {% include archive-single-pub.html %}
