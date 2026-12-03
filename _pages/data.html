@@ -114,7 +114,7 @@ noindex: true
   };
   var quintiles = ["Q1", "Q2", "Q3", "Q4", "Q5"];
 
-  // OLS slope of counterfactual on share (cov/var), scaled to pp per 10 pp of wife's share.
+  /* OLS slope of counterfactual on share (cov/var), scaled to pp per 10 pp of wife's share. */
   function olsSlope(groupby) {
     return [
       {"joinaggregate": [{"op": "mean", "field": "share", "as": "mx"}, {"op": "mean", "field": "counterfactual", "as": "my"}], "groupby": groupby},
@@ -347,7 +347,7 @@ noindex: true
   window.addEventListener("resize", function () { clearTimeout(drawBunching.t); drawBunching.t = setTimeout(drawBunching, 200); });
   vegaEmbed("#chart-dual-earner", dualSpec, opts).catch(console.error);
 
-  // Maps: re-embed on resize and on mode change, keeping current state.
+  /* Maps: re-embed on resize and on mode change, keeping current state. */
   var entryEl = document.getElementById("map-entry"), densEl = document.getElementById("map-density");
   var entryMode = "first", densView = null, mapW = 0;
   function drawEntry() {
