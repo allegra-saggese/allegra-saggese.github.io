@@ -1,10 +1,10 @@
 # The following is the order of the links in the header of the website.
 
 main:
-  - title: "Research"
+  - title: "Publications"
     url: /publications/
 
-  - title: "Public opinion"
+  - title: "Writing"
     url: /talks/
 
   - title: "Learning"
