@@ -67,7 +67,7 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
   - placeholder/description helper styles
 
 ### 7) Navigation and information architecture changes
-- Top-level nav (`/_data/navigation.yml`): `Research` (`/research/`, page `/_pages/research.html`; `/publications/` redirects there), `Writing` (`/writing/`, page `/_pages/writing.html`; `/talks/` redirects there), `Learning` (`/teaching/`), `CV` (links the CV PDF).
+- Top-level nav (`/_data/navigation.yml`): `Research` (`/research/`, page `/_pages/research.html`; `/publications/` redirects there), `Writing` (`/writing/`, page `/_pages/writing.html`; `/talks/` redirects there), `Learning` (`/learning/`, page `/_pages/learning.html`; `/teaching/` redirects there), `CV` (links the CV PDF).
 - `Data` page (`/_pages/data.html`, `/data/`) is unlisted: not in the nav, `noindex`, excluded from the sitemap.
 - Page scripts must use `/* */` comments, not `//`: the `compress` layout puts each page on one line in production.
 - Replaced stock About page flow with homepage-first profile page (`/_pages/index.md`) and about redirects.
@@ -83,7 +83,7 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
   (`/_sass/_sidebar.scss`)
 
 ### 9) Teaching page
-- `/_pages/teaching.html` (nav label `Learning`) carries the teaching statement and resource links, including a sample syllabus with community and AI-use policy: `/files/sample-syllabus.pdf`, with its LaTeX source `/files/sample-syllabus.tex`. Update both together.
+- `/_pages/learning.html` (nav label `Learning`, at `/learning/`) carries the teaching statement and resource links, including a sample syllabus with community and AI-use policy: `/files/sample-syllabus.pdf`, with its LaTeX source `/files/sample-syllabus.tex`. Update both together.
 
 ### 10) Template configuration behavior changes
 - Updated publication category groups and labels to project-specific taxonomy (`/_config.yml`).
