@@ -1,8 +1,8 @@
 # The following is the order of the links in the header of the website.
 
 main:
-  - title: "Publications"
-    url: /publications/
+  - title: "Research"
+    url: /research/
 
   - title: "Writing"
     url: /writing/
