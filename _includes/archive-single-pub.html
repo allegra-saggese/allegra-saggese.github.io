@@ -1,6 +1,6 @@
 {% include base_path %}
 {% assign pub_link = post.paperurl | default: post.url_external %}
-<article class="pub-item" itemscope itemtype="http://schema.org/CreativeWork">
+<article class="pub-item{% if post.category == 'drafts' %} pub-item--wip{% endif %}" itemscope itemtype="http://schema.org/CreativeWork">
   <p class="pub-item__head">
     <span class="pub-item__title" itemprop="headline">
       {% if pub_link %}<a href="{% if pub_link contains '://' %}{{ pub_link }}{% else %}{{ base_path }}{{ pub_link }}{% endif %}" target="_blank" rel="noopener">{{ post.title }}</a>{% else %}{{ post.title }}{% endif %}</span>
