@@ -62,13 +62,81 @@
     }));
   }
 
+
+  /* ---------- page extras carried over from the mockup ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, text) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
+  var PURPLE = '#6C356E', LILAC = '#DCC0E2', INK = '#010C13', OLIVE = '#33362B', MUTED = '#5C5F52', MONO = 'IBM Plex Mono, monospace';
+  function axisGraph(g) {
+    var hx = g.axis === 'x', svg = sv('svg', { viewBox: '0 0 450 320', role: 'img', 'aria-label': 'Scatter plot of ' + g.points.length + ' points with the ' + (hx ? 'horizontal' : 'vertical') + ' axis highlighted' });
+    var X = function (v) { return 50 + 45 * v; }, Y = function (v) { return 280 - 30 * v; };
+    var mid = g.points[Math.floor(g.points.length / 2)];
+    if (hx) svg.appendChild(sv('rect', { x: 50, y: 268, width: 360, height: 44, rx: 6, fill: LILAC }));
+    else svg.appendChild(sv('rect', { x: 6, y: 30, width: 56, height: 250, rx: 6, fill: LILAC }));
+    if (hx) svg.appendChild(sv('line', { x1: X(mid[0]), y1: Y(mid[1]), x2: X(mid[0]), y2: 280, stroke: PURPLE, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    else svg.appendChild(sv('line', { x1: 50, y1: Y(mid[1]), x2: X(mid[0]), y2: Y(mid[1]), stroke: PURPLE, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(sv('line', { x1: 50, y1: 30, x2: 50, y2: 280, stroke: hx ? INK : PURPLE, 'stroke-width': hx ? 1.5 : 5 }));
+    svg.appendChild(sv('line', { x1: 50, y1: 280, x2: 410, y2: 280, stroke: hx ? PURPLE : INK, 'stroke-width': hx ? 5 : 1.5 }));
+    for (var i = 1; i <= 7; i++) {
+      svg.appendChild(sv('line', { x1: X(i), y1: 280, x2: X(i), y2: 287, stroke: hx ? PURPLE : INK, 'stroke-width': hx ? 2 : 1.5 }));
+      svg.appendChild(sv('text', { x: X(i), y: 304, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': hx ? 14 : 13, 'font-weight': hx ? 700 : 400, fill: hx ? PURPLE : MUTED }, i));
+    }
+    for (var j = 1; j <= 7; j++) {
+      if (hx && j % 2) continue;
+      svg.appendChild(sv('line', { x1: 44, y1: Y(j), x2: 50, y2: Y(j), stroke: hx ? INK : PURPLE, 'stroke-width': hx ? 1.5 : 2 }));
+      svg.appendChild(sv('text', { x: 38, y: Y(j) + 5, 'text-anchor': 'end', 'font-family': MONO, 'font-size': hx ? 13 : 14, 'font-weight': hx ? 400 : 700, fill: hx ? MUTED : PURPLE }, j));
+    }
+    g.points.forEach(function (p) {
+      svg.appendChild(sv('circle', { cx: X(p[0]), cy: Y(p[1]), r: 5.5, fill: OLIVE }));
+      var t = sv('text', { x: X(p[0]) + 9, y: Y(p[1]) - 9, 'font-family': MONO, 'font-size': 14, fill: INK });
+      t.appendChild(document.createTextNode('('));
+      t.appendChild(sv('tspan', hx ? { fill: PURPLE, 'font-weight': 700 } : {}, p[0]));
+      t.appendChild(document.createTextNode(', '));
+      t.appendChild(sv('tspan', hx ? {} : { fill: PURPLE, 'font-weight': 700 }, p[1]));
+      t.appendChild(document.createTextNode(')'));
+      svg.appendChild(t);
+    });
+    svg.appendChild(sv('text', { x: 398, y: 262, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': hx ? 22 : 18, 'font-weight': hx ? 700 : 400, fill: hx ? PURPLE : INK }, 'x'));
+    svg.appendChild(sv('text', { x: 70, y: 28, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': hx ? 18 : 22, 'font-weight': hx ? 400 : 700, fill: hx ? INK : PURPLE }, 'y'));
+    return svg;
+  }
+  function errorGapGraph() {
+    var svg = sv('svg', { viewBox: '0 0 260 190', role: 'img', 'aria-label': 'Scatter of points around an upward population regression line, with the vertical gap between one point and the line marked u' });
+    svg.appendChild(sv('line', { x1: 30, y1: 10, x2: 30, y2: 165, stroke: INK, 'stroke-width': 1.5 }));
+    svg.appendChild(sv('line', { x1: 30, y1: 165, x2: 250, y2: 165, stroke: INK, 'stroke-width': 1.5 }));
+    svg.appendChild(sv('line', { x1: 40, y1: 140, x2: 240, y2: 40, stroke: OLIVE, 'stroke-width': 2.5 }));
+    [[60, 118], [85, 130], [110, 92], [135, 104], [190, 78], [215, 42]].forEach(function (p) { svg.appendChild(sv('circle', { cx: p[0], cy: p[1], r: 4, fill: MUTED })); });
+    svg.appendChild(sv('line', { x1: 160, y1: 80, x2: 160, y2: 36, stroke: PURPLE, 'stroke-width': 2.5, 'stroke-dasharray': '5 4' }));
+    svg.appendChild(sv('circle', { cx: 160, cy: 36, r: 5, fill: PURPLE }));
+    svg.appendChild(sv('text', { x: 168, y: 60, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': 18, fill: PURPLE }, 'u'));
+    svg.appendChild(sv('text', { x: 120, y: 158, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': 12, fill: OLIVE }, 'E(y | x) = \u03b2\u2080 + \u03b2\u2081x'));
+    svg.appendChild(sv('text', { x: 240, y: 182, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': 13, fill: INK }, 'x'));
+    svg.appendChild(sv('text', { x: 14, y: 18, 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': 13, fill: INK }, 'y'));
+    return svg;
+  }
+  function variableCard(f) {
+    var box = el('div', { class: 'ef-var' });
+    box.appendChild(el('p', { class: 'ef-bigsym', text: f.symbol }));
+    box.appendChild(el('p', { class: 'ef-cap', text: f.model_caption }));
+    box.appendChild(tex(f.model_latex, true));
+    box.appendChild(el('p', { class: 'ef-cap', text: f.sample_caption }));
+    var ci = f.column === 'x' ? 0 : 1;
+    var head = el('tr', {}, [el('th', { text: 'obs. i' }), el('th', { text: 'x', class: ci === 0 ? 'hl' : '' }), el('th', { text: 'y', class: ci === 1 ? 'hl' : '' })]);
+    var tb = el('tbody', {}, f.points.map(function (p, i) {
+      return el('tr', {}, [el('th', { text: String(i + 1) }), el('td', { text: String(p[0]), class: ci === 0 ? 'hl' : '' }), el('td', { text: String(p[1]), class: ci === 1 ? 'hl' : '' })]);
+    }));
+    var vec = el('div', { class: 'ef-vec' }, [el('i', { text: f.symbol }), el('span', { text: '=' }), el('div', { class: 'ef-vecbody' }, f.points.map(function (p) { return el('span', { text: String(p[ci]) }); }))]);
+    box.appendChild(el('div', { class: 'ef-sample' }, [el('table', { class: 'ef-table' }, [el('thead', {}, [head]), tb]), vec]));
+    return box;
+  }
+
   /* ---------- concept page ---------- */
   function concept(data, id) {
     var c = data.byId[id];
     if (!c) { app.appendChild(el('p', { text: 'Concept not found.' })); return; }
     app.innerHTML = '';
     var h = el('h1', { text: c.name });
-    if (c.symbol) { var s = el('span', { text: ', $' + c.symbol + '$' }); h.appendChild(s); }
+    if (c.symbol) { var s = el('span', { class: 'ef-sym', text: ' $' + c.symbol + '$' }); h.appendChild(s); }
     app.appendChild(h);
     var w = c.wooldridge;
     app.appendChild(el('div', { class: 'ef-meta' }, [
@@ -82,7 +150,7 @@
     var ta = el('textarea', { 'aria-label': 'Your definition of ' + c.name, placeholder: 'Define it in your own words' });
     var hidden = el('div', { class: 'ef-hidden', text: 'Hidden until an attempt is submitted', role: 'status' });
     var btn = el('button', { class: 'ef-btn', type: 'button', text: 'Reveal the definition' });
-    var words = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'In words' }), el('h2', { text: 'Try it first' }), ta, btn, hidden]);
+    var words = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'In words' }), el('h2', { text: 'Define \u201c' + c.name + '\u201d in your own words.' }), ta, btn, hidden]);
     btn.addEventListener('click', function () {
       if (!ta.value.trim()) {
         hidden.className = 'ef-hidden alert';
@@ -97,13 +165,20 @@
       ta.readOnly = true;
     });
 
-    var fbox = el('div', { class: 'ef-formula' });
-    if (c.formula.length) c.formula.forEach(function (l) { fbox.appendChild(tex(l, true)); });
+    var fbox = el('div', { class: 'ef-formula' }), extra = c.page || {};
+    if (extra.formula_card && extra.formula_card.kind === 'variable') fbox.appendChild(variableCard(extra.formula_card));
+    else if (extra.formula_card && extra.formula_card.kind === 'latex') fbox.appendChild(tex(extra.formula_card.latex, true));
+    else if (c.formula.length) c.formula.forEach(function (l) { fbox.appendChild(tex(l, true)); });
     else fbox.appendChild(el('p', { class: 'ef-note', text: 'This concept has no formula.' }));
     var formula = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'As a formula' }), fbox]);
     if (c.formula_note) { var n = el('p', { class: 'ef-note', text: c.formula_note }); math(n); formula.appendChild(n); }
 
-    var graph = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'On the graph' }), el('p', { class: 'ef-note', text: 'Graph to come.' })]);
+    var graph = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'On the graph' })]);
+    if (extra.graph) {
+      var gsvg = extra.graph.type === 'axis-highlight' ? axisGraph(extra.graph) : extra.graph.type === 'error-gap' ? errorGapGraph() : null;
+      if (gsvg) { gsvg.setAttribute('class', 'ef-graph'); graph.appendChild(gsvg); }
+      if (extra.graph.caption) graph.appendChild(el('p', { class: 'ef-note', text: extra.graph.caption }));
+    } else graph.appendChild(el('p', { class: 'ef-note', text: 'Graph to come.' }));
     app.appendChild(el('div', { class: 'ef-cards' }, [words, formula, graph]));
 
     if (c.in_context) {
