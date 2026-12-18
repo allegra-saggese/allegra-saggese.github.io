@@ -1,2 +1,3 @@
 User-agent: *
 Disallow: /second-year-paper/
+Disallow: /econometric-flashcards/

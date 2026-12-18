@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ page.title }} · Undergraduate econometrics resource</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/econometric-flashcards/flashcards.css">
+</head>
+<body data-kind="{{ page.kind | default: 'concept' }}" data-concept="{{ page.concept_id }}" data-base="{{ site.baseurl }}/econometric-flashcards/" data-json="{{ site.baseurl }}/assets/econometric-flashcards/concepts.json">
+<header class="ef-top">
+<a class="ef-brand" href="{{ site.baseurl }}/econometric-flashcards/">Undergraduate econometrics resource</a>
+<nav><a href="{{ site.baseurl }}/econometric-flashcards/">Browse</a><a href="{{ site.baseurl }}/econometric-flashcards/map/">Metrics map</a></nav>
+</header>
+<main id="ef-app">
+<h1>{{ page.title }}</h1>
+<noscript><p>This page needs JavaScript to show the concept.</p></noscript>
+</main>
+<footer class="ef-foot">
+<p>We keep the regression function linear in the parameters. Regressions that are nonlinear in the parameters, and non-parametric regressions, exist but are beyond the scope of this course.</p>
+<p>Sources: Laura Giuliano's ECON 113 lecture notes and slides; Ariel Zucker's ECON 113 lecture slides; J. M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em> (2012 edition), cited by section and page on each concept.</p>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="{{ site.baseurl }}/assets/econometric-flashcards/flashcards.js"></script>
+</body>
+</html>
