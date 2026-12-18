@@ -50,3 +50,8 @@ a.ef-chip,button.ef-chip{cursor:pointer;font-family:inherit}a.ef-chip:hover,butt
 .ef-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:var(--cream);display:inline-block}
 .ef-foot{max-width:1240px;margin:8px auto 40px;padding:0 24px;font-size:13px;color:var(--muted)}
 .ef-node:focus{outline:none}.ef-node:focus-visible circle{stroke:var(--purple);stroke-width:3}
+.ef-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:8px}
+@media(max-width:1000px){.ef-home{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ef-home{grid-template-columns:1fr}}
+.ef-home h2{font-size:26px;margin:0}.ef-home .ef-label{color:var(--purple);font-size:12px}
+.ef-home ul{list-style:none;margin:6px 0 4px;padding:0;font-size:15px;flex:1}.ef-home li{padding:8px 0;border-top:1px solid var(--line)}
+.ef-home .ef-btn{text-decoration:none;text-align:center;align-self:stretch;color:#fff}

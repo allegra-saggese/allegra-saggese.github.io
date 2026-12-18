@@ -308,10 +308,28 @@
     paint();
   }
 
+  /* ---------- home ---------- */
+  function landing(data) {
+    app.innerHTML = '';
+    var eg = data.byId['slope-parameter'] ? 'slope-parameter' : data.concepts[0].id;
+    var cards = [
+      ['Browse', 'Find a concept', ['By week of the syllabus', 'By Wooldridge chapter', 'By centrality to course learning: fundamental, core, niche', 'Search by name or symbol'], BASE + 'browse/', 'Browse the concepts'],
+      ['Concept page', 'One concept, three views', ['Definition in words', 'Formula', 'Graphical interpretation', 'Where do we apply this concept?', 'Try (and fail) as the key method for learning'], url(eg), 'See an example: ' + data.byId[eg].name.toLowerCase()],
+      ['Metrics map', 'How concepts connect', ['Full graph of each concept with visual links', 'Filtered map by link or week', 'Exercise: try to place the links yourself, then compare to the actual map'], BASE + 'map/', 'Open the map'],
+      ['Quiz', 'Retrieval practice', ['Fill in the formula', 'Fill in the definition', 'Type your explanation', 'Review one chapter or one week in the course'], null, 'Coming soon']
+    ];
+    app.appendChild(el('div', { class: 'ef-home' }, cards.map(function (c) {
+      var ul = el('ul', {}, c[2].map(function (t) { return el('li', { text: t }); }));
+      var foot = c[3] ? el('a', { class: 'ef-btn', href: c[3], text: c[4] }) : el('span', { class: 'ef-note', text: c[4] });
+      return el('section', { class: 'ef-card' }, [el('h2', { text: c[0] }), el('div', { class: 'ef-label', text: c[1] }), ul, foot]);
+    })));
+  }
+
   function start(data) {
     data.byId = {};
     data.concepts.forEach(function (c) { data.byId[c.id] = c; });
-    if (KIND === 'home') home(data);
+    if (KIND === 'landing') landing(data);
+    else if (KIND === 'home') home(data);
     else if (KIND === 'map') map(data);
     else concept(data, body.dataset.concept);
   }
