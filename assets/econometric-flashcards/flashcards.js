@@ -130,6 +130,207 @@
     return box;
   }
 
+  /* ---------- graphs drawn from the graph type in the data file ---------- */
+  var SERIF = 'Georgia, serif';
+  var GX = function (v) { return 30 + 21 * v; }, GY = function (v) { return 165 - 15 * v; };
+  var B0 = 2, B1 = 0.6;                                   // the population line behind every graph
+  function prf(x) { return B0 + B1 * x; }
+  function rng(seed) { return function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noise(r) { return (r() + r() + r() - 1.5) * 2; }   // close to normal, standard deviation 1
+  function ols(p) {
+    var n = p.length, mx = 0, my = 0, sxy = 0, sxx = 0, sst = 0, ssr = 0;
+    p.forEach(function (q) { mx += q[0] / n; my += q[1] / n; });
+    p.forEach(function (q) { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) * (q[0] - mx); });
+    var b1 = sxy / sxx, b0 = my - b1 * mx, f = function (x) { return b0 + b1 * x; };
+    p.forEach(function (q) { sst += (q[1] - my) * (q[1] - my); ssr += (q[1] - f(q[0])) * (q[1] - f(q[0])); });
+    return { b0: b0, b1: b1, f: f, r2: 1 - ssr / sst };
+  }
+  var SAMPLE = [[1, 2.4], [2, 1.5], [3, 4.3], [4, 2.8], [5, 5.9], [6, 4.3], [7, 8.0], [8, 6.4], [9, 9.1], [9.5, 7.5]];
+  var FIT = ols(SAMPLE), ONE = SAMPLE[6], COLS = [2, 4, 6, 8];
+  var HAT = '\u0177 = \u03b2\u2080 + \u03b2\u2081x', HATS = [4, 9], PRF = 'E(y | x) = \u03b2\u2080 + \u03b2\u2081x';
+
+  function g0(label) { return sv('svg', { viewBox: '0 0 260 190', role: 'img', 'aria-label': label }); }
+  function ln(s, x1, y1, x2, y2, stroke, w, dash) { var a = { x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke || INK, 'stroke-width': w || 1.5 }; if (dash) a['stroke-dasharray'] = dash; s.appendChild(sv('line', a)); }
+  function dot(s, x, y, r, fill, op) { var a = { cx: x, cy: y, r: r || 3.5, fill: fill || MUTED }; if (op) a.opacity = op; s.appendChild(sv('circle', a)); }
+  function lab(s, x, y, text, o) {
+    o = o || {};
+    var a = { x: x, y: y, 'font-family': o.mono ? MONO : SERIF, 'font-size': o.size || 12, fill: o.fill || INK };
+    if (!o.mono && !o.upright) a['font-style'] = 'italic';
+    if (o.anchor) a['text-anchor'] = o.anchor;
+    if (o.hats) a['data-hats'] = o.hats.join(',');
+    var t = sv('text', a, text); s.appendChild(t); return t;
+  }
+  function axes(s) { ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); lab(s, 240, 182, 'x', { size: 13 }); lab(s, 14, 18, 'y', { size: 13 }); }
+  function pline(s, f, stroke, w, dash) { ln(s, GX(0), GY(f(0)), GX(10.3), GY(f(10.3)), stroke || OLIVE, w || 2.5, dash); }
+  function bell(s, x, mu, sd, amp) {                       // a density of y drawn sideways at one value of x
+    var d = 'M' + GX(x) + ' ' + GY(mu - 3 * sd).toFixed(1);
+    for (var k = -30; k <= 30; k++) { var z = k / 10; d += ' L' + (GX(x) + amp * Math.exp(-z * z / 2)).toFixed(1) + ' ' + GY(mu + z * sd).toFixed(1); }
+    s.appendChild(sv('path', { d: d + ' Z', fill: LILAC, 'fill-opacity': 0.55, stroke: PURPLE, 'stroke-width': 1.5 }));
+  }
+  function columns(s, hi) {                                // points stacked at a few values of x
+    var r = rng(7);
+    COLS.forEach(function (x) { for (var i = 0; i < 9; i++) dot(s, GX(x), GY(prf(x) + 1.1 * noise(r)), 2.6, x === hi ? OLIVE : MUTED, x === hi ? null : 0.4); });
+  }
+  function sample(s, fill, op) { SAMPLE.forEach(function (p) { dot(s, GX(p[0]), GY(p[1]), 3.5, fill || OLIVE, op); }); }
+  function hats(svg) {                                     // a circumflex over each character listed in data-hats
+    Array.prototype.forEach.call(svg.querySelectorAll('text[data-hats]'), function (t) {
+      if (!t.getExtentOfChar) return;
+      var fs = parseFloat(t.getAttribute('font-size')), y = parseFloat(t.getAttribute('y'));
+      t.getAttribute('data-hats').split(',').forEach(function (i) {
+        var r; try { r = t.getExtentOfChar(+i); } catch (e) { return; }
+        var cx = r.x + r.width / 2 + fs * 0.07, top = y - fs * 0.98, w = fs * 0.2;
+        svg.appendChild(sv('path', { d: 'M' + (cx - w).toFixed(1) + ' ' + (top + fs * 0.16).toFixed(1) + ' L' + cx.toFixed(1) + ' ' + top.toFixed(1) + ' L' + (cx + w).toFixed(1) + ' ' + (top + fs * 0.16).toFixed(1), fill: 'none', stroke: t.getAttribute('fill'), 'stroke-width': Math.max(1, fs * 0.08), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      });
+    });
+  }
+
+  var GRAPHS = {
+    'conditional-distribution': function () {
+      var s = g0('Points stacked at four values of x. At one value the distribution of y is drawn, with its mean marked.'), m = prf(6);
+      axes(s); columns(s, 6); bell(s, 6, m, 1.1, 26);
+      ln(s, 30, GY(m), GX(6), GY(m), PURPLE, 1.5, '4 3'); dot(s, GX(6), GY(m), 4.5, PURPLE);
+      lab(s, 36, GY(m) - 7, 'E(y | x = x\u2080)', { fill: PURPLE });
+      ln(s, GX(6), 165, GX(6), 170); lab(s, GX(6), 182, 'x\u2080', { anchor: 'middle' });
+      return s;
+    },
+    'line-of-conditional-means': function () {
+      var s = g0('Points stacked at four values of x, with the mean of y marked at each value and the means joined by a line.');
+      axes(s); columns(s, null);
+      s.appendChild(sv('path', { d: COLS.map(function (x, i) { return (i ? 'L' : 'M') + GX(x) + ' ' + GY(prf(x)); }).join(' '), fill: 'none', stroke: PURPLE, 'stroke-width': 2 }));
+      COLS.forEach(function (x) { dot(s, GX(x), GY(prf(x)), 4.5, PURPLE); });
+      lab(s, GX(8) + 9, GY(prf(8)) - 8, 'E(y | x)', { fill: PURPLE });
+      return s;
+    },
+    'population-regression-line': function () {
+      var s = g0('An upward straight line, with the distribution of y centred on the line at three values of x.');
+      axes(s);
+      [2.5, 5.5, 8.5].forEach(function (x) { bell(s, x, prf(x), 0.9, 22); });
+      pline(s, prf);
+      [2.5, 5.5, 8.5].forEach(function (x) { dot(s, GX(x), GY(prf(x)), 3.5, PURPLE); });
+      lab(s, 122, 158, PRF, { fill: OLIVE });
+      return s;
+    },
+    'decomposition': function () {
+      var s = g0('One point above the population regression line. Its height is split into the part on the line and the error term u above it.'), x = 6.5, yl = prf(x), y = yl + 2.6;
+      axes(s); pline(s, prf);
+      ln(s, GX(x), 165, GX(x), GY(yl), OLIVE, 2.5); ln(s, GX(x), GY(yl), GX(x), GY(y), PURPLE, 2.5, '5 4'); dot(s, GX(x), GY(y), 5, PURPLE);
+      lab(s, GX(x) + 8, GY(y) - 6, '(x, y)');
+      lab(s, GX(x) + 8, (GY(yl) + GY(y)) / 2 + 6, 'u', { fill: PURPLE, size: 18 });
+      lab(s, GX(x) + 8, (165 + GY(yl)) / 2 + 12, '\u03b2\u2080 + \u03b2\u2081x', { fill: OLIVE });
+      return s;
+    },
+    'line-intercept': function () {
+      var s = g0('The population regression line, with the point where it crosses the vertical axis marked as the intercept.');
+      axes(s); pline(s, prf); dot(s, GX(0), GY(B0), 5.5, PURPLE);
+      lab(s, GX(0) + 10, GY(B0) + 20, '\u03b2\u2080', { fill: PURPLE, size: 18 });
+      lab(s, 122, 158, PRF, { fill: OLIVE });
+      return s;
+    },
+    'line-slope': function () {
+      var s = g0('The population regression line, with a one-unit step in x and the change in the mean of y that goes with it marked as the slope.'), a = 4, b = 7;
+      axes(s); pline(s, prf);
+      ln(s, GX(a), GY(prf(a)), GX(b), GY(prf(a)), MUTED, 1.5, '4 3'); ln(s, GX(b), GY(prf(a)), GX(b), GY(prf(b)), PURPLE, 3);
+      lab(s, (GX(a) + GX(b)) / 2, GY(prf(a)) + 15, '1', { anchor: 'middle', upright: true, fill: MUTED, size: 13 });
+      lab(s, GX(b) + 7, (GY(prf(a)) + GY(prf(b))) / 2 + 6, '\u03b2\u2081', { fill: PURPLE, size: 18 });
+      lab(s, 122, 158, PRF, { fill: OLIVE });
+      return s;
+    },
+    'errors-centred': function () {
+      var s = g0('Points scattered around the population regression line. At each of three values of x the points above and below the line balance out.');
+      axes(s); pline(s, prf);
+      [2, 5, 8].forEach(function (x) {
+        ln(s, GX(x), GY(prf(x) - 2.4), GX(x), GY(prf(x) + 2.4), PURPLE, 1, '3 3');
+        [-2.2, -1.3, -0.5, 0.5, 1.3, 2.2].forEach(function (d) { dot(s, GX(x), GY(prf(x) + d), 3, MUTED); });
+        dot(s, GX(x), GY(prf(x)), 4, PURPLE);
+      });
+      lab(s, 40, 24, 'E(u | x) = 0', { fill: PURPLE, size: 13 });
+      return s;
+    },
+    'fitted-line': function () {
+      var s = g0('A sample of ten points with the fitted line and the vertical distance from each point to the line.');
+      axes(s);
+      SAMPLE.forEach(function (p) { ln(s, GX(p[0]), GY(p[1]), GX(p[0]), GY(FIT.f(p[0])), PURPLE, 1.5); });
+      pline(s, FIT.f); sample(s);
+      lab(s, 250, 158, HAT, { fill: OLIVE, hats: HATS, anchor: 'end' });
+      return s;
+    },
+    'squared-residuals': function () {
+      var s = g0('A sample of ten points with the fitted line and a square drawn on each residual.');
+      axes(s);
+      SAMPLE.forEach(function (p) {
+        var y1 = GY(p[1]), y2 = GY(FIT.f(p[0])), side = Math.abs(y1 - y2), left = p[0] > 7;
+        s.appendChild(sv('rect', { x: left ? GX(p[0]) - side : GX(p[0]), y: Math.min(y1, y2), width: side, height: side, fill: LILAC, 'fill-opacity': 0.6, stroke: PURPLE, 'stroke-width': 1 }));
+      });
+      pline(s, FIT.f); sample(s);
+      lab(s, 250, 158, HAT, { fill: OLIVE, hats: HATS, anchor: 'end' });
+      return s;
+    },
+    'fitted-vs-population-line': function () {
+      var s = g0('A sample of ten points with its fitted line, drawn against the dashed population regression line that it estimates.');
+      axes(s); pline(s, prf, MUTED, 2, '6 4'); pline(s, FIT.f, PURPLE, 2.5); sample(s);
+      lab(s, 250, 144, HAT, { fill: PURPLE, hats: HATS, anchor: 'end' });
+      lab(s, 250, 159, PRF, { fill: MUTED, anchor: 'end' });
+      return s;
+    },
+    'point-on-line': function () {
+      var s = g0('A sample of ten points with the fitted line. For one observation, the point on the line at the same x is marked as its fitted value.'), f = FIT.f(ONE[0]);
+      axes(s); sample(s, MUTED, 0.45); pline(s, FIT.f);
+      ln(s, GX(ONE[0]), 165, GX(ONE[0]), GY(ONE[1]), MUTED, 1, '2 3'); ln(s, 30, GY(f), GX(ONE[0]), GY(f), PURPLE, 1.5, '4 3');
+      dot(s, GX(ONE[0]), GY(ONE[1]), 4.5, OLIVE); dot(s, GX(ONE[0]), GY(f), 5, PURPLE);
+      lab(s, 36, GY(f) - 6, '\u0177', { fill: PURPLE, size: 18 });
+      lab(s, 250, 158, HAT, { fill: OLIVE, hats: HATS, anchor: 'end' });
+      return s;
+    },
+    'vertical-gap': function () {
+      var s = g0('A sample of ten points with the fitted line. The vertical gap between one observation and the line is marked as its residual.'), f = FIT.f(ONE[0]);
+      axes(s); sample(s, MUTED); pline(s, FIT.f);
+      ln(s, GX(ONE[0]), GY(f), GX(ONE[0]), GY(ONE[1]), PURPLE, 2.5, '5 4'); dot(s, GX(ONE[0]), GY(ONE[1]), 5, PURPLE);
+      lab(s, GX(ONE[0]) - 9, (GY(f) + GY(ONE[1])) / 2 + 3, '\u00fb', { fill: PURPLE, size: 18, anchor: 'end' });
+      lab(s, 250, 158, HAT, { fill: OLIVE, hats: HATS, anchor: 'end' });
+      return s;
+    },
+    'two-scatterplots': function () {
+      var s = g0('Two scatter plots with fitted lines: a shapeless cloud with R-squared near zero, and points tight around the line with R-squared near one.');
+      [[22, 5, 5, 0.05, 2], [150, 5, 1.5, 0.75, 0.32]].forEach(function (c) {
+        var r = rng(c[1]), X = function (v) { return c[0] + 9 * v; }, Y = function (v) { return 150 - 13 * v; }, p = [], i;
+        for (i = 0; i < 28; i++) { var x = 0.6 + 9 * r(); p.push([x, Math.max(0.3, Math.min(9.7, c[2] + c[3] * x + c[4] * noise(r)))]); }
+        var f = ols(p);
+        ln(s, c[0], 20, c[0], 150); ln(s, c[0], 150, c[0] + 96, 150);
+        p.forEach(function (q) { dot(s, X(q[0]), Y(q[1]), 2.6, MUTED); });
+        ln(s, X(0.2), Y(f.f(0.2)), X(10), Y(f.f(10)), OLIVE, 2.5);
+        lab(s, c[0] + 48, 172, 'R\u00b2 = ' + f.r2.toFixed(2), { anchor: 'middle', fill: PURPLE, size: 14 });
+        lab(s, c[0] + 90, 162, 'x', { size: 11 }); lab(s, c[0] - 10, 26, 'y', { size: 11 });
+      });
+      return s;
+    },
+    'line-chart': function (g) {
+      var s = g0('R-squared and adjusted R-squared against the number of explanatory variables. R-squared keeps rising; adjusted R-squared rises and then falls.');
+      var X = function (k) { return 44 + 34 * (k - 1); }, Y = function (v) { return 150 - (v - 0.35) * 620; };
+      ln(s, 36, 14, 36, 150); ln(s, 36, 150, 224, 150);
+      [0.4, 0.5].forEach(function (v) { ln(s, 32, Y(v), 36, Y(v)); lab(s, 29, Y(v) + 3, v.toFixed(1), { mono: true, size: 9, anchor: 'end', fill: MUTED }); });
+      g.x.forEach(function (k) { ln(s, X(k), 150, X(k), 154); lab(s, X(k), 165, k, { mono: true, size: 9, anchor: 'middle', fill: MUTED }); });
+      lab(s, 130, 182, 'number of explanatory variables', { upright: true, size: 10, anchor: 'middle', fill: MUTED });
+      [['R-squared', OLIVE, 'R\u00b2', -8], ['Adjusted R-squared', PURPLE, 'adjusted R\u00b2', 16]].forEach(function (d) {
+        var v = g.series[d[0]];
+        s.appendChild(sv('path', { d: v.map(function (y, i) { return (i ? 'L' : 'M') + X(g.x[i]) + ' ' + Y(y).toFixed(1); }).join(' '), fill: 'none', stroke: d[1], 'stroke-width': 2.5 }));
+        v.forEach(function (y, i) { dot(s, X(g.x[i]), Y(y), 3, d[1]); });
+        lab(s, X(g.x[v.length - 1]) + 6, Y(v[v.length - 1]) + d[3], d[2], { fill: d[1], size: 12, anchor: 'end' });
+      });
+      return s;
+    },
+    'curve': function () {
+      var s = g0('The sampling variance of the slope estimator against the R-squared from regressing that explanatory variable on the others. The curve rises steeply as that R-squared approaches one.');
+      var X = function (r) { return 30 + 200 * r; }, Y = function (v) { return 165 - 10.5 * v; }, d = '', k, t;
+      ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); ln(s, X(1), 14, X(1), 165, MUTED, 1, '3 3');
+      for (k = 0; k <= 93; k++) d += (k ? ' L' : 'M') + X(k / 100).toFixed(1) + ' ' + Y(1 / (1 - k / 100)).toFixed(1);
+      s.appendChild(sv('path', { d: d, fill: 'none', stroke: PURPLE, 'stroke-width': 2.5 }));
+      [0, 0.5, 1].forEach(function (r) { ln(s, X(r), 165, X(r), 169); lab(s, X(r), 179, r, { mono: true, size: 9, anchor: 'middle', fill: MUTED }); });
+      t = lab(s, 160, 184, 'R', { size: 13 }); t.appendChild(sv('tspan', { dy: 3, 'font-size': 9 }, 'j')); t.appendChild(sv('tspan', { dy: -9, 'font-size': 9 }, '2'));
+      t = lab(s, 38, 20, 'Var(\u03b2', { size: 13, hats: [4] }); t.appendChild(sv('tspan', { dy: 3, 'font-size': 9 }, 'j')); t.appendChild(sv('tspan', { dy: -3 }, ')'));
+      return s;
+    }
+  };
+
   /* ---------- concept page ---------- */
   function concept(data, id) {
     var c = data.byId[id];
@@ -174,12 +375,14 @@
     if (c.formula_note) { var n = el('p', { class: 'ef-note', text: c.formula_note }); math(n); formula.appendChild(n); }
 
     var graph = el('section', { class: 'ef-card' }, [el('div', { class: 'ef-label', text: 'On the graph' })]);
-    if (extra.graph) {
-      var gsvg = extra.graph.type === 'axis-highlight' ? axisGraph(extra.graph) : extra.graph.type === 'error-gap' ? errorGapGraph() : null;
-      if (gsvg) { gsvg.setAttribute('class', 'ef-graph'); graph.appendChild(gsvg); }
-      if (extra.graph.caption) graph.appendChild(el('p', { class: 'ef-note', text: extra.graph.caption }));
+    var gd = extra.graph || c.graph, gsvg = null;
+    if (gd) gsvg = gd.type === 'axis-highlight' ? axisGraph(gd) : gd.type === 'error-gap' ? errorGapGraph() : GRAPHS[gd.type] ? GRAPHS[gd.type](gd) : null;
+    if (gsvg) {
+      gsvg.setAttribute('class', 'ef-graph'); graph.appendChild(gsvg);
+      if (gd.caption) graph.appendChild(el('p', { class: 'ef-note', text: gd.caption }));
     } else graph.appendChild(el('p', { class: 'ef-note', text: 'Graph to come.' }));
     app.appendChild(el('div', { class: 'ef-cards' }, [words, formula, graph]));
+    if (gsvg) hats(gsvg);
 
     if (c.in_context) {
       var ic = el('section', { class: 'ef-section' }, [el('div', { class: 'ef-label', text: 'In context' })]);
