@@ -160,7 +160,7 @@
     if (o.hats) a['data-hats'] = o.hats.join(',');
     var t = sv('text', a, text); s.appendChild(t); return t;
   }
-  function axes(s) { ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); lab(s, 240, 182, 'x', { size: 13 }); lab(s, 14, 18, 'y', { size: 13 }); }
+  function axes(s, xl) { ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); lab(s, 240, 182, xl || 'x', { size: 13 }); lab(s, 14, 18, 'y', { size: 13 }); }
   function pline(s, f, stroke, w, dash) { ln(s, GX(0), GY(f(0)), GX(10.3), GY(f(10.3)), stroke || OLIVE, w || 2.5, dash); }
   function bell(s, x, mu, sd, amp) {                       // a density of y drawn sideways at one value of x
     var d = 'M' + GX(x) + ' ' + GY(mu - 3 * sd).toFixed(1);
@@ -330,6 +330,253 @@
       return s;
     }
   };
+
+  /* ---------- graphs drawn from the proposals approved on 2026-12-22, one per concept id ---------- */
+  var CREAM = '#E0D9C4';
+  function phi(z) { return Math.exp(-z * z / 2); }
+  function word(s, x, y, text, o) { o = o || {}; o.upright = true; o.size = o.size || 9; o.fill = o.fill || MUTED; return lab(s, x, y, text, o); }
+  function hax(s, base, x0, x1) { ln(s, x0 == null ? 20 : x0, base, x1 == null ? 240 : x1, base); }
+  function tick(s, x, base, text, o) { ln(s, x, base, x, base + 4); if (text != null) { o = o || {}; o.anchor = 'middle'; o.size = o.size || 11; lab(s, x, base + 15, text, o); } }
+  // a curve f(z) drawn over [a, b]: z maps to cx + sx * z, height h * f(z) above the baseline; closed and filled when fill is given
+  function curve(s, f, a, b, cx, sx, base, h, stroke, fill, w) {
+    var d = '', n = 60, i, z;
+    for (i = 0; i <= n; i++) { z = a + (b - a) * i / n; d += (i ? ' L' : 'M') + (cx + sx * z).toFixed(1) + ' ' + (base - h * f(z)).toFixed(1); }
+    if (fill) d = 'M' + (cx + sx * a).toFixed(1) + ' ' + base + ' L' + d.slice(1) + ' L' + (cx + sx * b).toFixed(1) + ' ' + base + ' Z';
+    s.appendChild(sv('path', { d: d, fill: fill || 'none', 'fill-opacity': fill ? 0.7 : 1, stroke: fill ? 'none' : (stroke || OLIVE), 'stroke-width': w || 2 }));
+  }
+  function bellH(s, cx, sd, h, base, stroke, w) { curve(s, phi, -3, 3, cx, sd, base, h, stroke, null, w); }
+  function shade(s, a, b, cx, sd, h, base, fill) { curve(s, phi, a, b, cx, sd, base, h, null, fill || LILAC); }
+  function vdash(s, x, y1, y2, stroke) { ln(s, x, y1, x, y2, stroke || PURPLE, 1.5, '4 3'); }
+  function arrow(s, x1, y1, x2, y2, stroke) {
+    var a = Math.atan2(y2 - y1, x2 - x1), k = 5; stroke = stroke || MUTED; ln(s, x1, y1, x2, y2, stroke, 1.5);
+    s.appendChild(sv('path', { d: 'M' + x2 + ' ' + y2 + ' L' + (x2 - k * Math.cos(a - 0.45)).toFixed(1) + ' ' + (y2 - k * Math.sin(a - 0.45)).toFixed(1) + ' L' + (x2 - k * Math.cos(a + 0.45)).toFixed(1) + ' ' + (y2 - k * Math.sin(a + 0.45)).toFixed(1) + ' Z', fill: stroke }));
+  }
+  // one of two side-by-side panels with its own axes; returns the scales for data in [0, 10]
+  function pane(s, i, xl, yl) {
+    var x0 = i ? 150 : 22, P = { x0: x0, X: function (v) { return x0 + 9.6 * v; }, Y: function (v) { return 150 - 13 * v; } };
+    ln(s, x0, 20, x0, 150); ln(s, x0, 150, x0 + 98, 150);
+    lab(s, x0 + 98, 162, xl == null ? 'x' : xl, { size: 11, anchor: 'end' }); lab(s, x0 - 5, 28, yl == null ? 'y' : yl, { size: 11, anchor: 'end' });
+    return P;
+  }
+  function pts(n, seed, f, sd, lo, hi) { var r = rng(seed), p = [], i, x; for (i = 0; i < n; i++) { x = (lo == null ? 0.8 : lo) + ((hi == null ? 9.4 : hi) - (lo == null ? 0.8 : lo)) * r(); p.push([x, f(x) + (typeof sd === 'function' ? sd(x) : sd) * noise(r)]); } return p; }
+  function scat(s, p, X, Y, r, fill, op) { p.forEach(function (q) { dot(s, X(q[0]), Y(q[1]), r || 2.4, fill || MUTED, op); }); }
+  function fitln(s, p, X, Y, stroke, w, a, b) { var f = ols(p); ln(s, X(a == null ? 0.3 : a), Y(f.f(a == null ? 0.3 : a)), X(b == null ? 10 : b), Y(f.f(b == null ? 10 : b)), stroke || OLIVE, w || 2); return f; }
+  function corr(p) { var n = p.length, mx = 0, my = 0, a = 0, b = 0, c = 0; p.forEach(function (q) { mx += q[0] / n; my += q[1] / n; }); p.forEach(function (q) { a += (q[0] - mx) * (q[1] - my); b += (q[0] - mx) * (q[0] - mx); c += (q[1] - my) * (q[1] - my); }); return a / Math.sqrt(b * c); }
+  function rho(p) { var r = corr(p); return '\u03c1 = ' + (Math.abs(r) < 0.05 ? '0' : r.toFixed(1).replace('-', '\u2212')); }
+  function arch(n, seed) { var r = rng(seed), p = [], e = [], i, x; for (i = 0; i < n; i++) { e[i] = i < n / 2 ? 0.35 * noise(r) : e[n - 1 - i]; x = 0.8 + 8.4 * i / (n - 1); p.push([x, 8.2 - 0.33 * (x - 5) * (x - 5) + e[i]]); } return p; }
+  function flat(n, seed) { var p = pts(n, seed, function () { return 5; }, 1.9), f = ols(p); return p.map(function (q) { return [q[0], q[1] - f.b1 * (q[0] - 5)]; }); }
+  // a small data table; hl lists highlighted columns, grey lists greyed ones, box is the index of an outlined row
+  function table(s, x, y, cols, rows, o) {
+    o = o || {}; var cw = o.cw || 44, rh = 17, w = cw * cols.length;
+    (o.hl || []).forEach(function (c) { s.appendChild(sv('rect', { x: x + c * cw, y: y, width: cw, height: rh * (rows.length + 1), fill: LILAC, 'fill-opacity': 0.75 })); });
+    ln(s, x, y + rh, x + w, y + rh, INK, 1.2);
+    cols.forEach(function (c, j) { lab(s, x + j * cw + cw / 2, y + 12, c, { mono: true, size: 8.5, anchor: 'middle', fill: (o.grey || []).indexOf(j) >= 0 ? '#B9BBB0' : INK }); });
+    rows.forEach(function (r, i) {
+      if (i) ln(s, x, y + rh * (i + 1), x + w, y + rh * (i + 1), CREAM, 1);
+      r.forEach(function (v, j) { lab(s, x + j * cw + cw / 2, y + rh * (i + 1) + 12, v, { mono: true, size: 8.5, anchor: 'middle', fill: (o.grey || []).indexOf(j) >= 0 ? '#B9BBB0' : (o.hl || []).indexOf(j) >= 0 ? PURPLE : MUTED }); });
+    });
+    if (o.box != null) s.appendChild(sv('rect', { x: x - 2, y: y + rh * (o.box + 1) + 1, width: w + 4, height: rh - 2, rx: 3, fill: 'none', stroke: PURPLE, 'stroke-width': 1.5 }));
+  }
+  function target(s, cx, cy, R, shots) {
+    [1, 0.66, 0.33].forEach(function (k) { s.appendChild(sv('circle', { cx: cx, cy: cy, r: R * k, fill: 'none', stroke: MUTED, 'stroke-width': 1 })); });
+    dot(s, cx, cy, 2, OLIVE); shots.forEach(function (q) { dot(s, cx + q[0] * R, cy + q[1] * R, 2.6, PURPLE); });
+  }
+  function shots(seed, mx, my, sd) { var r = rng(seed), o = [], i; for (i = 0; i < 9; i++) o.push([mx + sd * noise(r), my + sd * noise(r)]); return o; }
+  var REG = [['West', 1, 0, 0, 0], ['South', 0, 1, 0, 0], ['Midwest', 0, 0, 1, 0], ['Northeast', 0, 0, 0, 1], ['South', 0, 1, 0, 0]];
+  var MEANS = [['3, 7, 8', '6.0'], ['2, 5, 9', '5.3'], ['6, 8, 10', '8.0'], ['2, 3, 9', '4.7']];
+  function tdens(v) { return function (z) { return Math.pow(1 + z * z / v, -(v + 1) / 2); }; }
+  function tails(s, c, cx, sd, h, base) { shade(s, -3, -c, cx, sd, h, base); shade(s, c, 3, cx, sd, h, base); }
+  function testBase(s, c) { var cx = 130, sd = 32, h = 100, base = 150; if (c) tails(s, c, cx, sd, h, base); bellH(s, cx, sd, h, base); hax(s, base); lab(s, 244, 163, 't', { size: 12, anchor: 'end' }); return function (z) { return cx + sd * z; }; }
+  function twoBells(s, a, b, tk, hat) {
+    bellH(s, 130, b[0], b[1], 150, b[2]); bellH(s, 130, a[0], a[1], 150, a[2], 2.5); hax(s, 150); vdash(s, 130, 150 - a[1], 150, MUTED); tick(s, 130, 150, tk);
+  }
+  function lines20(s, P, sd, seed) { var r = rng(seed), i, a, b; for (i = 0; i < 20; i++) { b = B1 + sd * 0.16 * noise(r); a = B0 + (B1 - b) * 5 + sd * 0.5 * noise(r); ln(s, P.X(0.3), P.Y(a + b * 0.3), P.X(10), P.Y(a + b * 10), PURPLE, 0.8); } ln(s, P.X(0.3), P.Y(prf(0.3)), P.X(10), P.Y(prf(10)), OLIVE, 2.2); }
+
+  var G2 = {
+    'cross-sectional-data': function (s) { table(s, 42, 30, ['person', 'year', 'wage', 'educ'], [['A', 2026, 21, 12], ['B', 2026, 34, 16], ['C', 2026, 18, 11], ['D', 2026, 27, 14], ['E', 2026, 40, 18]], { box: 2 }); word(s, 130, 152, 'one row = one observation', { anchor: 'middle', fill: PURPLE }); },
+    'time-series-data': function (s) { table(s, 42, 30, ['person', 'year', 'wage', 'educ'], [['A', 2022, 21, 12], ['A', 2023, 22, 12], ['A', 2024, 24, 12], ['A', 2025, 25, 13], ['A', 2026, 27, 14]], { hl: [1] }); },
+    'panel-data': function (s) { table(s, 42, 22, ['person', 'year', 'wage', 'educ'], [['A', 2024, 24, 12], ['A', 2025, 25, 13], ['A', 2026, 27, 14], ['B', 2024, 31, 16], ['B', 2025, 33, 16], ['B', 2026, 34, 16]], { hl: [0, 1] }); },
+    'categorical-variables': function (s) { table(s, 50, 30, ['person', 'wage', 'region'], [['A', 21, 'West'], ['B', 34, 'South'], ['C', 18, 'Midwest'], ['D', 27, 'Northeast'], ['E', 40, 'South']], { hl: [2], cw: 54 }); },
+    'category-dummies': function (s) { table(s, 8, 36, ['region', 'west', 'south', 'midwest', 'northeast'], REG, { hl: [1, 2, 3], grey: [4], cw: 49 }); word(s, 228, 150, 'left out', { anchor: 'middle' }); },
+    'dummy-variable-trap': function (s) { table(s, 4, 36, ['west', 'south', 'midwest', 'northeast', 'sum'], REG.map(function (r) { return r.slice(1).concat(1); }), { hl: [4], cw: 50 }); },
+    'sample-mean': function (s) {
+      word(s, 20, 26, 'population', {}); lab(s, 82, 26, '2  3  5  6  7  8  9  10', { mono: true, size: 9.5 });
+      MEANS.forEach(function (m, i) { var y = 62 + 28 * i; word(s, 20, y, 'sample ' + (i + 1)); lab(s, 82, y, m[0], { mono: true, size: 9.5, fill: MUTED }); arrow(s, 142, y - 3, 166, y - 3); lab(s, 174, y, '\u0233 = ' + m[1], { fill: PURPLE, size: 13 }); });
+    },
+    'estimator-vs-estimate': function (s) {
+      word(s, 130, 26, 'estimator: a rule', { anchor: 'middle', fill: OLIVE, size: 10 }); lab(s, 130, 52, '\u0233 = (y\u2081 + y\u2082 + y\u2083) / 3', { anchor: 'middle', size: 15, fill: OLIVE });
+      arrow(s, 130, 66, 130, 92); word(s, 130, 112, 'estimates: the numbers it gives in four samples', { anchor: 'middle', fill: PURPLE });
+      MEANS.forEach(function (m, i) { lab(s, 46 + 56 * i, 146, m[1], { anchor: 'middle', size: 20, fill: PURPLE, upright: true }); });
+    },
+    'random-variable': function (s) {
+      hax(s, 150, 22, 120); [0.25, 0.6, 1, 0.5, 0.2].forEach(function (h, i) { s.appendChild(sv('rect', { x: 30 + 18 * i, y: 150 - 90 * h, width: 10, height: 90 * h, fill: MUTED })); });
+      word(s, 71, 170, 'discrete', { anchor: 'middle' }); hax(s, 150, 150, 248); bellH(s, 199, 14, 90, 150, OLIVE, 2.5); word(s, 199, 170, 'continuous', { anchor: 'middle' });
+    },
+    'probability-distribution': function (s) { shade(s, -0.4, 1.1, 130, 34, 100, 150); bellH(s, 130, 34, 100, 150); hax(s, 150); tick(s, 130 - 0.4 * 34, 150, 'a'); tick(s, 130 + 1.1 * 34, 150, 'b'); lab(s, 176, 62, 'P(a < X \u2264 b)', { fill: PURPLE }); lab(s, 22, 26, 'f(x)'); lab(s, 244, 164, 'x', { anchor: 'end' }); },
+    'expected-value': function (s) {
+      var f = [0.35, 0.3, 0.2, 0.1, 0.05], X = function (v) { return 30 + 40 * v; }, m = 0; hax(s, 150);
+      f.forEach(function (p, i) { m += p * (i + 1); s.appendChild(sv('rect', { x: X(i + 1) - 9, y: 150 - 300 * p, width: 18, height: 300 * p, fill: MUTED })); lab(s, X(i + 1), 163, i + 1, { mono: true, size: 9, anchor: 'middle', fill: MUTED }); });
+      vdash(s, X(m), 30, 150); s.appendChild(sv('path', { d: 'M' + X(m) + ' 168 l-5 9 l10 0 Z', fill: PURPLE })); lab(s, X(m) + 6, 40, 'E(X)', { fill: PURPLE, size: 13 }); lab(s, 22, 26, 'f(x)');
+    },
+    'population-variance': function (s) { twoBells(s, [14, 112, OLIVE], [36, 44, PURPLE], '\u03bc'); lab(s, 150, 60, 'small \u03c3\u00b2', { fill: OLIVE }); lab(s, 184, 124, 'large \u03c3\u00b2', { fill: PURPLE }); },
+    'normal-distribution': function (s) {
+      var cx = 130, sd = 30, base = 118; shade(s, -3, 3, cx, sd, 84, base, '#F3E8F4'); shade(s, -2, 2, cx, sd, 84, base, '#E6D0E8'); shade(s, -1, 1, cx, sd, 84, base, LILAC); bellH(s, cx, sd, 84, base); hax(s, base); vdash(s, cx, 22, base, MUTED); lab(s, cx + 6, 26, '\u03bc');
+      [['68%', 1], ['95%', 2], ['99.7%', 3]].forEach(function (b, i) { var y = 134 + 16 * i; ln(s, cx - sd * b[1], y, cx + sd * b[1], y, PURPLE, 1.5); ln(s, cx - sd * b[1], y - 3, cx - sd * b[1], y + 3, PURPLE, 1.5); ln(s, cx + sd * b[1], y - 3, cx + sd * b[1], y + 3, PURPLE, 1.5); lab(s, cx + sd * b[1] + 5, y + 3, b[0], { mono: true, size: 9, fill: PURPLE }); lab(s, cx - sd * b[1] - 5, y + 3, '\u00b1' + b[1] + '\u03c3', { size: 10, anchor: 'end', fill: MUTED }); });
+    },
+    'standardized-random-variable': function (s) {
+      var cx = 136, sd = 36; bellH(s, cx, sd, 92, 122); hax(s, 122, 30, 242); hax(s, 158, 30, 242); lab(s, 8, 126, 'X', { size: 13 }); lab(s, 8, 162, 'Z', { size: 13, fill: PURPLE });
+      ['\u03bc\u22122\u03c3', '\u03bc\u2212\u03c3', '\u03bc', '\u03bc+\u03c3', '\u03bc+2\u03c3'].forEach(function (t, i) { tick(s, cx + sd * (i - 2), 122, t, { size: 10 }); tick(s, cx + sd * (i - 2), 158, String(i - 2).replace('-', '\u2212'), { size: 10, fill: PURPLE, upright: true }); });
+    },
+    'sampling-distribution': function (s) {
+      var i, z; for (i = -5; i <= 5; i++) { z = i * 0.55; s.appendChild(sv('rect', { x: 130 + 18 * i - 8, y: 150 - 100 * phi(z), width: 16, height: 100 * phi(z), fill: CREAM, stroke: MUTED, 'stroke-width': 1 })); }
+      hax(s, 150); vdash(s, 130, 30, 150); tick(s, 130, 150, '\u03bc', { fill: PURPLE }); lab(s, 244, 164, '\u0233', { anchor: 'end', size: 13 });
+    },
+    'unbiasedness': function (s) { target(s, 70, 85, 44, shots(4, 0, 0, 0.3)); target(s, 190, 85, 44, shots(9, 0.42, -0.36, 0.3)); word(s, 70, 152, 'unbiased', { anchor: 'middle', size: 10 }); word(s, 190, 152, 'biased', { anchor: 'middle', size: 10 }); },
+    'bias-efficiency-tradeoff': function (s) {
+      target(s, 46, 78, 34, shots(4, 0.5, -0.4, 0.14)); target(s, 130, 78, 34, shots(6, 0, 0, 0.24)); target(s, 214, 78, 34, shots(8, 0, 0, 0.14));
+      [['relevant variable', 'omitted'], ['relevant variable', 'included'], ['included,', 'larger sample']].forEach(function (t, i) { word(s, 46 + 84 * i, 134, t[0], { anchor: 'middle' }); word(s, 46 + 84 * i, 146, t[1], { anchor: 'middle' }); });
+    },
+    'consistency': function (s) {
+      bellH(s, 130, 35, 44, 80); hax(s, 80); word(s, 236, 44, 'small n', { anchor: 'end', size: 10 }); bellH(s, 130, 13, 62, 160, PURPLE, 2.5); hax(s, 160); word(s, 236, 122, 'large n', { anchor: 'end', size: 10, fill: PURPLE });
+      vdash(s, 130, 22, 160, MUTED); tick(s, 130, 160, '\u03b8');
+    },
+    'law-of-large-numbers': function (s) {
+      bellH(s, 130, 36, 30, 150, MUTED, 1.5); bellH(s, 130, 20, 62, 150, OLIVE); bellH(s, 130, 9, 118, 150, PURPLE, 2.5); hax(s, 150); tick(s, 130, 150, '\u03bc'); lab(s, 244, 164, '\u0233', { anchor: 'end', size: 13 });
+      lab(s, 143, 44, 'n = 100', { fill: PURPLE }); lab(s, 160, 100, 'n = 25', { fill: OLIVE }); lab(s, 190, 132, 'n = 1', { fill: MUTED });
+    },
+    'covariance': function (s) {
+      var p = pts(24, 11, prf, 1.2), mx = 0, my = 0; axes(s); p.forEach(function (q) { mx += q[0] / p.length; my += q[1] / p.length; }); scat(s, p, GX, GY, 3);
+      ln(s, GX(mx), 12, GX(mx), 165, PURPLE, 1.2, '4 3'); ln(s, 30, GY(my), 250, GY(my), PURPLE, 1.2, '4 3'); word(s, GX(mx), 180, 'mean of x', { anchor: 'middle', fill: PURPLE }); word(s, 248, GY(my) - 4, 'mean of y', { anchor: 'end', fill: PURPLE });
+      [[220, 30, '+'], [50, 152, '+'], [50, 30, '\u2212'], [220, 152, '\u2212']].forEach(function (q) { lab(s, q[0], q[1], q[2], { upright: true, size: 20, fill: PURPLE, anchor: 'middle' }); });
+    },
+    'correlation': function (s) {
+      var sets = [pts(22, 3, function (x) { return 0.6 + 0.85 * x; }, 1.05), pts(22, 5, function (x) { return 9.2 - 0.8 * x; }, 1.5), flat(22, 5), arch(22, 2)];
+      sets.forEach(function (p, i) { var x0 = 24 + 128 * (i % 2), y0 = 88 + 92 * (i > 1), X = function (v) { return x0 + 8.4 * v; }, Y = function (v) { return y0 - 6 * v; }; ln(s, x0, y0 - 62, x0, y0); ln(s, x0, y0, x0 + 86, y0); scat(s, p, X, Y, 2); lab(s, x0 + 43, y0 - 66, rho(p), { size: 11, fill: PURPLE, anchor: 'middle' }); });
+    },
+    'independence': function (s) {
+      var a = flat(26, 5), b = arch(26, 2), P = pane(s, 0), Q = pane(s, 1); scat(s, a, P.X, P.Y); scat(s, b, Q.X, Q.Y);
+      lab(s, 71, 16, rho(a), { size: 11, fill: PURPLE, anchor: 'middle' }); lab(s, 199, 16, rho(b), { size: 11, fill: PURPLE, anchor: 'middle' }); word(s, 71, 176, 'independent', { anchor: 'middle', size: 10 }); word(s, 199, 176, 'not independent', { anchor: 'middle', size: 10 });
+    },
+    'law-of-iterated-expectations': function (s) {
+      axes(s); columns(s, null); pline(s, prf, PURPLE, 2); ln(s, GX(5), 12, GX(5), 165, MUTED, 1.2, '4 3'); ln(s, 30, GY(prf(5)), 250, GY(prf(5)), MUTED, 1.2, '4 3'); dot(s, GX(5), GY(prf(5)), 5, PURPLE);
+      lab(s, GX(5), 181, 'E(x)', { anchor: 'middle' }); lab(s, 34, GY(prf(5)) - 6, 'E(y)'); lab(s, 34, GY(prf(0.2)) + 17, 'E(y | x)', { fill: PURPLE });
+    },
+    'first-order-conditions': function (s) {
+      var f = function (z) { return 0.18 + 0.2 * z * z; }; ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); curve(s, f, -2, 2, 140, 48, 165, 130, OLIVE, null, 2.5);
+      ln(s, 96, 165 - 130 * 0.18, 184, 165 - 130 * 0.18, PURPLE, 1.5, '4 3'); dot(s, 140, 165 - 130 * 0.18, 5, PURPLE); vdash(s, 140, 165 - 130 * 0.18, 165, MUTED); lab(s, 140, 128, 'slope = 0', { anchor: 'middle', fill: PURPLE });
+      word(s, 36, 20, 'residual sum of squares'); tick(s, 140, 165, null); lab(s, 248, 181, '\u03b2\u2081', { anchor: 'end', size: 13, hats: [0] });
+    },
+    'units-of-measurement': function (s) {
+      var p = pts(14, 6, prf, 0.9); [['wage in dollars', '3.05'], ['wage in cents', '305']].forEach(function (t, i) { var P = pane(s, i, 'educ', ''); scat(s, p, P.X, P.Y); fitln(s, p, P.X, P.Y); word(s, P.x0 + 4, 16, t[0], { fill: i ? PURPLE : OLIVE, size: 10 }); lab(s, P.x0 + 96, 140, 'slope = ' + t[1], { anchor: 'end', size: 11, fill: i ? PURPLE : OLIVE }); });
+    },
+    'dummy-variable': function (s) {
+      var r = rng(3), g = [[], []], m = [0, 0], X = function (d) { return 80 + 110 * d; }, i, d, y; ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); lab(s, 14, 18, 'y', { size: 13 });
+      for (d = 0; d < 2; d++) for (i = 0; i < 11; i++) { y = 3.6 + 2.8 * d + 1.1 * noise(r); g[d].push(y); m[d] += y / 11; dot(s, X(d) + 8 * (r() - 0.5), GY(y), 2.6, MUTED, 0.6); }
+      ln(s, X(-0.3), GY(m[0] - 0.3 * (m[1] - m[0])), X(1.3), GY(m[1] + 0.3 * (m[1] - m[0])), OLIVE, 2.5); dot(s, X(0), GY(m[0]), 4.5, PURPLE); dot(s, X(1), GY(m[1]), 4.5, PURPLE);
+      ln(s, X(0), GY(m[0]), X(1) + 22, GY(m[0]), MUTED, 1, '3 3'); ln(s, X(1) + 22, GY(m[0]), X(1) + 22, GY(m[1]), PURPLE, 3); lab(s, X(1) + 28, (GY(m[0]) + GY(m[1])) / 2 + 5, '\u03b2\u2081', { fill: PURPLE, size: 16, hats: [0] }); lab(s, X(0) - 12, GY(m[0]) - 8, '\u03b2\u2080', { fill: PURPLE, size: 16, hats: [0], anchor: 'end' });
+      tick(s, X(0), 165, 'x = 0'); tick(s, X(1), 165, 'x = 1');
+    },
+    'reference-group': function (s) {
+      var lo = function (x) { return 1.4 + 0.55 * x; }, hi = function (x) { return 3.6 + 0.55 * x; }; axes(s); pline(s, hi, MUTED, 2); pline(s, lo, OLIVE, 2.5); dot(s, GX(0), GY(1.4), 5, PURPLE);
+      lab(s, GX(0) + 9, GY(1.4) + 17, '\u03b2\u2080', { fill: PURPLE, size: 16, hats: [0] }); ln(s, GX(5), GY(lo(5)), GX(5), GY(hi(5)), PURPLE, 3); word(s, 40, 24, "gap = the dummy's coefficient", { fill: PURPLE, size: 10 });
+      word(s, 248, GY(lo(8)) + 26, 'reference group', { anchor: 'end', fill: OLIVE, size: 10 }); word(s, 200, GY(hi(8)) - 10, 'other group', { anchor: 'end', size: 10 });
+    },
+    'log-transformations': function (s) {
+      var r = rng(8), p = [], q = [], i, x, y, P = pane(s, 0, 'x'), Q = pane(s, 1, 'ln(x)'); for (i = 0; i < 20; i++) { x = 0.4 + 9.2 * r(); y = 4.4 + 2.2 * Math.log(x) + 0.35 * noise(r); p.push([x, y]); q.push([(Math.log(x) + 1) * 3, y]); }
+      scat(s, p, P.X, P.Y); fitln(s, p, P.X, P.Y); scat(s, q, Q.X, Q.Y); fitln(s, q, Q.X, Q.Y, PURPLE);
+    },
+    'percent-vs-percentage-point': function (s) {
+      var Y = function (v) { return 160 - 9 * v; }; hax(s, 160, 30, 230); [[70, 3.8, '3.8%'], [150, 13, '13%']].forEach(function (b) { s.appendChild(sv('rect', { x: b[0] - 18, y: Y(b[1]), width: 36, height: 160 - Y(b[1]), fill: MUTED })); lab(s, b[0], Y(b[1]) - 5, b[2], { mono: true, size: 10, anchor: 'middle' }); });
+      ln(s, 88, Y(3.8), 196, Y(3.8), PURPLE, 1, '3 3'); ln(s, 168, Y(13), 196, Y(13), PURPLE, 1, '3 3'); ln(s, 192, Y(3.8), 192, Y(13), PURPLE, 2.5);
+      word(s, 198, 92, '+9.2', { fill: PURPLE, size: 10 }); word(s, 198, 103, 'percentage', { fill: PURPLE }); word(s, 198, 113, 'points', { fill: PURPLE }); word(s, 198, 132, '+242', { fill: OLIVE, size: 10 }); word(s, 198, 143, 'percent', { fill: OLIVE });
+    },
+    'unbiasedness-of-ols': function (s) { var r = rng(12), i, a, b; axes(s); for (i = 0; i < 5; i++) { b = B1 + 0.13 * noise(r); a = B0 + (B1 - b) * 5 + 0.5 * noise(r); ln(s, GX(0.2), GY(a + b * 0.2), GX(10.3), GY(a + b * 10.3), PURPLE, 1.2); } pline(s, prf, OLIVE, 3); lab(s, 248, 158, PRF, { fill: OLIVE, anchor: 'end' }); },
+    'assumption-random-sampling': function (s) { var p = pts(70, 21, prf, 1.3).filter(function (q) { return q[1] > 0.4 && q[1] < 10; }); axes(s); scat(s, p, GX, GY, 2.6, MUTED, 0.3); p.slice(0, 10).forEach(function (q) { dot(s, GX(q[0]), GY(q[1]), 4, PURPLE); }); word(s, 248, 150, 'population', { anchor: 'end', size: 10 }); word(s, 248, 162, 'sample, n = 10', { anchor: 'end', size: 10, fill: PURPLE }); },
+    'assumption-sample-variation': function (s) {
+      var r = rng(5), P = pane(s, 0), Q = pane(s, 1), i, p = pts(10, 9, prf, 1); for (i = 0; i < 9; i++) dot(s, P.X(5), P.Y(2 + 6.5 * r()), 2.6, MUTED); scat(s, p, Q.X, Q.Y, 2.6); fitln(s, p, Q.X, Q.Y);
+      word(s, 71, 176, 'every x the same: no line', { anchor: 'middle', fill: PURPLE }); word(s, 199, 176, 'x varies', { anchor: 'middle' });
+    },
+    'assumption-homoskedasticity': function (s) {
+      [['homoskedastic', function () { return 0.9; }], ['heteroskedastic', function (x) { return 0.22 + 0.22 * x; }]].forEach(function (t, i) { var P = pane(s, i), p = pts(34, 14 + i, prf, t[1]); scat(s, p, P.X, P.Y, 2.2); ln(s, P.X(0.3), P.Y(prf(0.3)), P.X(10), P.Y(prf(10)), OLIVE, 2); word(s, P.x0 + 49, 176, t[0], { anchor: 'middle', size: 10, fill: i ? PURPLE : MUTED }); });
+    },
+    'robust-standard-errors': function (s) { var p = pts(44, 15, prf, function (x) { return 0.15 + 0.24 * x; }); axes(s); scat(s, p, GX, GY, 2.8); pline(s, prf); },
+    'sampling-variance-of-ols': function (s) { bellH(s, 130, 36, 32, 150, MUTED, 1.5); bellH(s, 130, 21, 56, 150, OLIVE); bellH(s, 130, 10, 116, 150, PURPLE, 2.5); hax(s, 150); tick(s, 130, 150, '\u03b2\u2081'); lab(s, 244, 164, '\u03b2\u2081', { anchor: 'end', size: 13, hats: [0] }); },
+    'consistency-of-ols': function (s) { var P = pane(s, 0), Q = pane(s, 1); lines20(s, P, 1.35, 4); lines20(s, Q, 0.55, 6); lab(s, 71, 176, 'n = 10', { anchor: 'middle' }); lab(s, 199, 176, 'n = 100', { anchor: 'middle' }); },
+    'gauss-markov-theorem': function (s) { twoBells(s, [14, 112, PURPLE], [36, 44, MUTED], '\u03b2'); lab(s, 150, 56, 'OLS', { fill: PURPLE, upright: true }); word(s, 248, 92, 'another linear', { anchor: 'end' }); word(s, 248, 103, 'unbiased estimator', { anchor: 'end' }); },
+    'irrelevant-variables': function (s) { twoBells(s, [15, 110, OLIVE], [34, 49, PURPLE], '\u03b2'); word(s, 152, 56, 'without it', { fill: OLIVE, size: 10 }); word(s, 248, 86, 'with the irrelevant', { anchor: 'end', fill: PURPLE }); word(s, 248, 97, 'variable', { anchor: 'end', fill: PURPLE }); },
+    'central-limit-theorem': function (s) {
+      var g = function (z) { return z <= 0 ? 0 : 2.718 * z * Math.exp(-z); }, i; curve(s, g, 0, 6, 24, 15, 150, 80, OLIVE, null, 2.5); hax(s, 150, 20, 118); word(s, 69, 170, 'population', { anchor: 'middle', size: 10 });
+      for (i = -4; i <= 4; i++) s.appendChild(sv('rect', { x: 199 + 10 * i - 4.5, y: 150 - 92 * phi(i * 0.62) * (1 + 0.07 * (i % 2 ? 1 : -1)), width: 9, height: 92 * phi(i * 0.62) * (1 + 0.07 * (i % 2 ? 1 : -1)), fill: CREAM, stroke: MUTED, 'stroke-width': 0.8 }));
+      bellH(s, 199, 16.1, 92, 150, PURPLE, 2); hax(s, 150, 148, 250); word(s, 199, 170, 'standardized sample mean', { anchor: 'middle', size: 10 }); arrow(s, 122, 95, 146, 95);
+    },
+    'sampling-distribution-of-ols': function (s) { shade(s, -2, 2, 130, 30, 100, 150); bellH(s, 130, 30, 100, 150); hax(s, 150); tick(s, 130, 150, '\u03b2\u2081'); tick(s, 70, 150, '\u22122 sd', { size: 10 }); tick(s, 190, 150, '+2 sd', { size: 10 }); word(s, 130, 118, 'about 95%', { anchor: 'middle', fill: PURPLE, size: 11 }); lab(s, 244, 178, '\u03b2\u2081', { anchor: 'end', size: 13, hats: [0] }); },
+    'standard-error': function (s) {
+      var y = 150 - 100 * phi(1); bellH(s, 130, 34, 100, 150); hax(s, 150); vdash(s, 130, 50, 150, MUTED); arrow(s, 132, y, 163, y, PURPLE); arrow(s, 162, y, 131, y, PURPLE);
+      lab(s, 172, y - 14, 'sd(\u03b2\u2081)', { fill: PURPLE, size: 13, hats: [3] }); word(s, 172, y, 'estimated by', {}); lab(s, 172, y + 15, 'se(\u03b2\u2081)', { fill: OLIVE, size: 13, hats: [3] }); tick(s, 130, 150, '\u03b2\u2081');
+    },
+    't-distribution': function (s) { curve(s, tdens(2), -4.1, 4.1, 130, 26, 150, 100 * 0.886, PURPLE, null, 2.5); curve(s, phi, -4.1, 4.1, 130, 26, 150, 100, OLIVE, null, 2); hax(s, 150); tick(s, 130, 150, '0', { upright: true, size: 10 }); word(s, 150, 52, 'standard normal', { fill: OLIVE, size: 10 }); word(s, 22, 112, 't, 2 degrees', { fill: PURPLE }); word(s, 22, 122, 'of freedom', { fill: PURPLE }); },
+    'hypothesis-testing': function (s) { var Z = testBase(s, 1.96); tick(s, Z(-1.96), 150, '\u2212c'); tick(s, Z(1.96), 150, 'c'); tick(s, Z(0), 150, '0', { upright: true, size: 10 }); lab(s, Z(-2.5), 128, '\u03b1/2', { anchor: 'middle', fill: PURPLE }); lab(s, Z(2.5) + 6, 112, '\u03b1/2', { anchor: 'middle', fill: PURPLE }); dot(s, Z(2.45), 150, 4.5, PURPLE); lab(s, Z(2.45), 139, 't', { fill: PURPLE, size: 14, anchor: 'middle' }); },
+    'null-hypothesis': function (s) { var Z = testBase(s); vdash(s, Z(0), 28, 150); tick(s, Z(0), 150, '0', { upright: true, size: 10 }); lab(s, Z(0) + 8, 34, 'H\u2080', { fill: PURPLE, size: 15 }); },
+    'alternative-hypothesis': function (s) { var Z = testBase(s, 1.3); tick(s, Z(0), 150, '0', { upright: true, size: 10 }); lab(s, Z(-2.2), 104, 'H\u2081', { fill: PURPLE, size: 15, anchor: 'middle' }); lab(s, Z(2.2), 104, 'H\u2081', { fill: PURPLE, size: 15, anchor: 'middle' }); lab(s, Z(0), 36, 'H\u2080', { fill: MUTED, size: 13, anchor: 'middle' }); },
+    't-statistic': function (s) { var Z = testBase(s); tick(s, Z(0), 150, '0', { upright: true, size: 10 }); arrow(s, Z(0) + 2, 172, Z(2.1) - 1, 172, PURPLE); dot(s, Z(2.1), 150, 4.5, PURPLE); lab(s, Z(2.1), 139, 't', { fill: PURPLE, size: 14, anchor: 'middle' }); word(s, Z(1.05), 184, 'standard errors from zero', { anchor: 'middle', fill: PURPLE }); },
+    'critical-value': function (s) { var Z = testBase(s, 1.96); tick(s, Z(-1.96), 150, '\u2212c'); tick(s, Z(1.96), 150, 'c'); lab(s, Z(-2.5), 128, '\u03b1/2', { anchor: 'middle', fill: PURPLE }); lab(s, Z(2.5) + 6, 128, '\u03b1/2', { anchor: 'middle', fill: PURPLE }); [['\u03b1 = 10%', '1.65'], ['\u03b1 = 5%', '1.96'], ['\u03b1 = 1%', '2.58']].forEach(function (r, i) { lab(s, 164, 28 + 12 * i, r[0], { mono: true, size: 8.5, fill: MUTED }); lab(s, 208, 28 + 12 * i, 'c = ' + r[1], { mono: true, size: 8.5, fill: PURPLE }); }); },
+    'rejection-rule': function (s) {
+      var Z = testBase(s); ln(s, 20, 150, Z(-1.96), 150, PURPLE, 4); ln(s, Z(1.96), 150, 240, 150, PURPLE, 4); tick(s, Z(-1.96), 150, '\u2212c'); tick(s, Z(1.96), 150, 'c');
+      word(s, 44, 180, 'reject', { anchor: 'middle', fill: PURPLE, size: 10 }); word(s, 216, 180, 'reject', { anchor: 'middle', fill: PURPLE, size: 10 }); word(s, 130, 180, 'do not reject', { anchor: 'middle', size: 10 }); dot(s, Z(0.8), 150, 4, OLIVE); dot(s, Z(2.5), 150, 4.5, PURPLE);
+    },
+    'p-value': function (s) { var Z = testBase(s, 1.5); tick(s, Z(-1.5), 150, '\u2212|t|'); tick(s, Z(1.5), 150, '|t|'); lab(s, Z(-2.25), 122, 'p/2', { anchor: 'middle', fill: PURPLE }); lab(s, Z(2.25), 122, 'p/2', { anchor: 'middle', fill: PURPLE }); },
+    'confidence-interval': function (s) {
+      var a = 130 - 1.96 * 30, b = 130 + 1.96 * 30; bellH(s, 130, 30, 92, 132); hax(s, 132); ln(s, a, 152, b, 152, PURPLE, 2.5); ln(s, a, 147, a, 157, PURPLE, 2.5); ln(s, b, 147, b, 157, PURPLE, 2.5); dot(s, 130, 152, 4.5, PURPLE);
+      lab(s, 130, 172, '\u03b2', { anchor: 'middle', fill: PURPLE, size: 13, hats: [0] }); lab(s, a, 174, '\u03b2 \u2212 c\u00b7se', { anchor: 'middle', fill: PURPLE, size: 11, hats: [0] }); lab(s, b, 174, '\u03b2 + c\u00b7se', { anchor: 'middle', fill: PURPLE, size: 11, hats: [0] });
+    },
+    'statistical-vs-economic-significance': function (s) {
+      var ci = function (y, m, h, c) { ln(s, m - h, y, m + h, y, c, 2.5); ln(s, m - h, y - 5, m - h, y + 5, c, 2.5); ln(s, m + h, y - 5, m + h, y + 5, c, 2.5); dot(s, m, y, 4.5, c); };
+      hax(s, 150, 20, 250); ln(s, 62, 24, 62, 150, MUTED, 1.2, '4 3'); tick(s, 62, 150, '0', { upright: true, size: 10 }); ci(62, 78, 9, PURPLE); ci(112, 154, 96, OLIVE);
+      word(s, 96, 58, 'small effect,', { fill: PURPLE }); word(s, 96, 69, 'statistically significant', { fill: PURPLE }); word(s, 154, 128, 'large effect, not statistically significant', { anchor: 'middle', fill: OLIVE }); lab(s, 248, 164, '\u03b2', { anchor: 'end', size: 13, hats: [0] });
+    },
+    'testing-equality-of-two-coefficients': function (s) { bellH(s, 130, 32, 100, 150); hax(s, 150); vdash(s, 130, 46, 150, MUTED); tick(s, 130, 150, '0', { upright: true, size: 10 }); dot(s, 130 + 32 * 1.4, 150, 4.5, PURPLE); lab(s, 244, 180, '\u03b2\u2081 \u2212 \u03b2\u2082', { anchor: 'end', size: 13, hats: [0, 5] }); word(s, 130 + 32 * 1.4, 170, 'estimate', { anchor: 'middle', fill: PURPLE }); },
+    'joint-hypotheses-and-f-test': function (s) {
+      var f = function (z) { return z <= 0 ? 0 : 1.9 * Math.pow(z, 1.2) * Math.exp(-1.5 * z); }; curve(s, f, 2.6, 5.4, 30, 40, 150, 150, null, LILAC); curve(s, f, 0, 5.4, 30, 40, 150, 150, OLIVE, null, 2.5); ln(s, 30, 20, 30, 150); ln(s, 30, 150, 250, 150);
+      tick(s, 30 + 40 * 2.6, 150, 'c'); tick(s, 30, 150, '0', { upright: true, size: 10 }); lab(s, 248, 164, 'F', { anchor: 'end', size: 13 }); word(s, 190, 124, 'reject', { anchor: 'middle', fill: PURPLE, size: 10 });
+    },
+    'multiple-linear-regression-model': function (s) {
+      var o = [58, 150], P = function (a, b, y) { return [o[0] + 12 * a + 6 * b, o[1] - 6 * b - 7.5 * y]; }, pl = function (a, b) { return 3 + 0.35 * a + 0.3 * b; }, c = [[0.5, 0.5], [9.5, 0.5], [9.5, 9.5], [0.5, 9.5]].map(function (q) { return P(q[0], q[1], pl(q[0], q[1])); }), r = rng(4), i, a, b, e, t, u;
+      ln(s, o[0], o[1], o[0], 14); ln(s, o[0], o[1], P(11, 0, 0)[0], P(11, 0, 0)[1]); ln(s, o[0], o[1], P(0, 11, 0)[0], P(0, 11, 0)[1]); lab(s, o[0] - 12, 22, 'y', { size: 13 }); lab(s, P(11, 0, 0)[0] - 4, o[1] + 15, 'x\u2081', { size: 13 }); lab(s, P(0, 11, 0)[0] + 5, P(0, 11, 0)[1] + 2, 'x\u2082', { size: 13 });
+      s.appendChild(sv('path', { d: 'M' + c.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' L') + ' Z', fill: LILAC, 'fill-opacity': 0.6, stroke: PURPLE, 'stroke-width': 1.2 }));
+      for (i = 0; i < 9; i++) { a = 1.5 + 7 * r(); b = 1.5 + 7 * r(); e = (i % 2 ? 1 : -1) * (0.9 + 1.3 * r()); t = P(a, b, pl(a, b)); u = P(a, b, pl(a, b) + e); ln(s, t[0], t[1], u[0], u[1], MUTED, 1, e < 0 ? '2 2' : null); dot(s, u[0], u[1], 3, e < 0 ? MUTED : OLIVE, e < 0 ? 0.55 : null); }
+    },
+    'ceteris-paribus-interpretation': function (s) {
+      axes(s, 'x\u2081'); [[4.2, 'x\u2082 low'], [6.6, 'x\u2082 middle'], [9, 'x\u2082 high']].forEach(function (t) { var f = function (x) { return t[0] - 0.42 * x; }; ln(s, GX(0.4), GY(f(0.4)), GX(8), GY(f(8)), OLIVE, 2.2); lab(s, GX(8) + 5, GY(f(8)) + 4, t[1], { size: 10, fill: MUTED }); });
+      ln(s, GX(3), GY(6.6 - 0.42 * 3), GX(6), GY(6.6 - 0.42 * 3), MUTED, 1.2, '3 3'); ln(s, GX(6), GY(6.6 - 0.42 * 3), GX(6), GY(6.6 - 0.42 * 6), PURPLE, 3); lab(s, GX(6) + 6, GY(6.6 - 0.42 * 4.2), '\u03b2\u2081', { fill: PURPLE, size: 16 });
+    },
+    'frisch-waugh-theorem': function (s) {
+      var P = pane(s, 0, 'x\u2082', 'x\u2081'), p = pts(13, 10, function (x) { return 1.5 + 0.65 * x; }, 1.1), f = ols(p), Q = pane(s, 1, 'r\u2081', 'y'), q = p.map(function (v, i) { var e = v[1] - f.f(v[0]); return [5 + 2.2 * e, 5 + 1.5 * e + 0.8 * Math.sin(i * 2.1)]; });
+      p.forEach(function (v) { ln(s, P.X(v[0]), P.Y(v[1]), P.X(v[0]), P.Y(f.f(v[0])), PURPLE, 1.5); }); fitln(s, p, P.X, P.Y); scat(s, p, P.X, P.Y, 2.6, OLIVE); lab(s, 71, 176, 'residuals r\u2081', { anchor: 'middle', fill: PURPLE, size: 11, hats: [10] });
+      scat(s, q, Q.X, Q.Y, 2.6, OLIVE); fitln(s, q, Q.X, Q.Y, PURPLE, 2.2, 1, 9.5); lab(s, 199, 176, 'slope = \u03b2\u2081', { anchor: 'middle', fill: PURPLE, size: 11, hats: [8] }); Q.x0 && Array.prototype.forEach.call(s.querySelectorAll('text'), function (t) { if (t.textContent === 'r\u2081') t.setAttribute('data-hats', '0'); });
+    },
+    'assumption-no-perfect-collinearity': function (s) {
+      var P = pane(s, 0, 'x\u2081', 'x\u2082'), Q = pane(s, 1, 'x\u2081', 'x\u2082'), i; for (i = 0; i < 10; i++) dot(s, P.X(1 + 0.85 * i), P.Y(1.6 + 0.7 * i), 2.6, PURPLE); scat(s, pts(22, 6, function (x) { return 1.3 + 0.7 * x; }, 1.1), Q.X, Q.Y, 2.6);
+      word(s, 71, 176, 'exactly on a line: ruled out', { anchor: 'middle', fill: PURPLE }); word(s, 199, 176, 'correlated: allowed', { anchor: 'middle' });
+    },
+    'omitted-variable-bias': function (s) {
+      var r = rng(2), all = [], k, i, x, y; axes(s, 'x\u2081'); for (k = 0; k < 3; k++) { ln(s, GX(0.6 + 2.2 * k), GY(1.6 + 2.2 * k + 0.3 * (0.6 + 2.2 * k)), GX(5 + 2.2 * k), GY(1.6 + 2.2 * k + 0.3 * (5 + 2.2 * k)), OLIVE, 1.6); for (i = 0; i < 7; i++) { x = 1.4 + 2.2 * k + 2.6 * r(); y = 1.6 + 2.2 * k + 0.3 * x + 0.25 * noise(r); all.push([x, y]); dot(s, GX(x), GY(y), 2.4, MUTED, 0.7); } }
+      fitln(s, all, GX, GY, PURPLE, 2.5, 1.2, 8.8); word(s, 36, 22, 'slope when x\u2082 is left out', { fill: PURPLE, size: 10 }); word(s, 248, 150, 'true slope, at each level of x\u2082', { anchor: 'end', fill: OLIVE, size: 10 });
+    },
+    'over-controlling': function (s) {
+      var box = function (x, t, c) { s.appendChild(sv('rect', { x: x, y: 70, width: 68, height: 40, rx: 6, fill: c ? LILAC : '#FFFFFF', 'fill-opacity': c ? 0.6 : 1, stroke: c ? PURPLE : OLIVE, 'stroke-width': 1.5 })); word(s, x + 34, 87, t[0], { anchor: 'middle', fill: INK }); word(s, x + 34, 99, t[1], { anchor: 'middle', fill: INK }); };
+      box(8, ['days to', 'lockdown']); box(96, ['share', 'leaving home'], 1); box(184, ['Covid', 'cases']); arrow(s, 78, 90, 94, 90, OLIVE); arrow(s, 166, 90, 182, 90, OLIVE); lab(s, 42, 62, 'x\u2081', { anchor: 'middle' }); lab(s, 130, 62, 'x\u2082', { anchor: 'middle', fill: PURPLE }); lab(s, 218, 62, 'y', { anchor: 'middle' }); word(s, 130, 128, 'do not control for this', { anchor: 'middle', fill: PURPLE, size: 10 });
+    },
+    'fixed-effects': function (s) {
+      var r = rng(6), k, i, x; axes(s); for (k = 0; k < 3; k++) { ln(s, GX(0.6 + 2 * k), GY(1.2 + 2.4 * k + 0.35 * (0.6 + 2 * k)), GX(5.4 + 2 * k), GY(1.2 + 2.4 * k + 0.35 * (5.4 + 2 * k)), [OLIVE, PURPLE, MUTED][k], 2.2); for (i = 0; i < 5; i++) { x = 1.2 + 2 * k + 3.4 * r(); dot(s, GX(x), GY(1.2 + 2.4 * k + 0.35 * x + 0.28 * noise(r)), 2.6, [OLIVE, PURPLE, MUTED][k]); } }
+      word(s, 248, 150, 'one intercept per group,', { anchor: 'end', size: 10 }); word(s, 248, 162, 'one common slope', { anchor: 'end', size: 10 });
+    },
+    'interaction-term': function (s) { var a = function (x) { return 1.6 + 0.3 * x; }, b = function (x) { return 2 + 0.72 * x; }; axes(s, 'x\u2081'); pline(s, a, OLIVE, 2.5); pline(s, b, PURPLE, 2.5); lab(s, 246, GY(a(10)) + 18, 'x\u2082 = 0', { anchor: 'end', fill: OLIVE }); lab(s, 200, GY(b(8)) - 12, 'x\u2082 = 1', { anchor: 'end', fill: PURPLE }); },
+    'quadratic-term': function (s) {
+      var q = function (x) { return 2 + 1.9 * x - 0.16 * x * x; }, p = pts(26, 9, q, 0.55), xs = 1.9 / 0.32; ln(s, 30, 10, 30, 165); ln(s, 30, 165, 250, 165); lab(s, 240, 182, 'x', { size: 13 }); lab(s, 14, 18, 'y', { size: 13 }); scat(s, p, GX, function (v) { return 165 - 15 * v; }, 2.6);
+      curve(s, function (z) { return q(z); }, 0.3, 10.2, 30, 21, 165, 15, PURPLE, null, 2.5); vdash(s, GX(xs), 165 - 15 * q(xs), 165, MUTED); dot(s, GX(xs), 165 - 15 * q(xs), 4.5, PURPLE); tick(s, GX(xs), 165, 'x*');
+    }
+  };
+  Object.keys(G2).forEach(function (id) { GRAPHS[id] = function (g) { var s = g0((g && g.alt) || ''); G2[id](s); return s; }; });
 
   /* ---------- concept page ---------- */
   function concept(data, id) {
