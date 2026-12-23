@@ -563,7 +563,7 @@
       word(s, 96, 58, 'small effect,', { fill: PURPLE }); word(s, 96, 69, 'statistically significant', { fill: PURPLE }); word(s, 154, 128, 'large effect, not statistically significant', { anchor: 'middle', fill: OLIVE }); lab(s, 248, 164, '\u03b2', { anchor: 'end', size: 13, hats: [0] });
     },
     'testing-equality-of-two-coefficients': function (s) { bellH(s, 130, 32, 100, 150); hax(s, 150); vdash(s, 130, 46, 150, MUTED); tick(s, 130, 150, '0', { upright: true, size: 10 }); dot(s, 130 + 32 * 1.4, 150, 4.5, PURPLE); lab(s, 244, 180, '\u03b2\u2081 \u2212 \u03b2\u2082', { anchor: 'end', size: 13, hats: [0, 5] }); word(s, 130 + 32 * 1.4, 170, 'estimate', { anchor: 'middle', fill: PURPLE }); },
-    'joint-hypotheses-and-f-test': function (s) {
+    'f-test': function (s) {
       var f = function (z) { return z <= 0 ? 0 : 1.9 * Math.pow(z, 1.2) * Math.exp(-1.5 * z); }; curve(s, f, 2.6, 5.4, 30, 40, 150, 150, null, LILAC); curve(s, f, 0, 5.4, 30, 40, 150, 150, OLIVE, null, 2.5); ln(s, 30, 20, 30, 150); ln(s, 30, 150, 250, 150);
       tick(s, 30 + 40 * 2.6, 150, 'c'); tick(s, 30, 150, '0', { upright: true, size: 10 }); lab(s, 248, 164, 'F', { anchor: 'end', size: 13 }); word(s, 190, 124, 'reject', { anchor: 'middle', fill: PURPLE, size: 10 });
     },
