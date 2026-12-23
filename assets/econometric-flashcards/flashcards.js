@@ -393,6 +393,13 @@
   function lines20(s, P, sd, seed) { var r = rng(seed), i, a, b; for (i = 0; i < 20; i++) { b = B1 + sd * 0.16 * noise(r); a = B0 + (B1 - b) * 5 + sd * 0.5 * noise(r); ln(s, P.X(0.3), P.Y(a + b * 0.3), P.X(10), P.Y(a + b * 10), PURPLE, 0.8); } ln(s, P.X(0.3), P.Y(prf(0.3)), P.X(10), P.Y(prf(10)), OLIVE, 2.2); }
 
   var G2 = {
+    'statistical-vs-causal-inference': function (s) {
+      var a = [0.007, 0.022, 0.005, 0.001, 0.042, 0.019, 0.007, 0.03, 0.0, 0.017, 0.044, 0.05, 0.107, 0.101, 0.168, 0.232, 0.261, 0.416, 0.587, 0.93, 1.0], b = [0.0, 0.002, 0.013, 0.01, 0.011, 0.008, 0.025, 0.012, 0.037, 0.051, 0.049, 0.073, 0.116, 0.09, 0.193, 0.224, 0.348, 0.435, 0.558, 0.976, 1.0], X = function (i) { return 34 + 10.2 * i; }, Y = function (v) { return 138 - 104 * v; }, path = function (v) { return v.map(function (y, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1); }).join(' '); };
+      ln(s, 30, 24, 30, 142); ln(s, 30, 142, 244, 142); [[0, '2002'], [10, '2012'], [20, '2022']].forEach(function (t) { ln(s, X(t[0]), 142, X(t[0]), 146); lab(s, X(t[0]), 156, t[1], { mono: true, size: 9, anchor: 'middle', fill: MUTED }); });
+      s.appendChild(sv('path', { d: path(a), fill: 'none', stroke: OLIVE, 'stroke-width': 2.2, 'stroke-dasharray': '4 2' })); s.appendChild(sv('path', { d: path(b), fill: 'none', stroke: PURPLE, 'stroke-width': 2.2 }));
+      word(s, 36, 34, 'babies named Stevie (US)', { fill: OLIVE, size: 10 }); word(s, 36, 47, "Amazon's stock price", { fill: PURPLE, size: 10 }); lab(s, 36, 68, 'r = 0.996', { size: 14 });
+      word(s, 130, 176, 'Data: US Social Security Administration; LSEG. After tylervigen.com/spurious/correlation/5883', { anchor: 'middle', size: 5.6 });
+    },
     'cross-sectional-data': function (s) { table(s, 42, 30, ['person', 'year', 'wage', 'educ'], [['A', 2026, 21, 12], ['B', 2026, 34, 16], ['C', 2026, 18, 11], ['D', 2026, 27, 14], ['E', 2026, 40, 18]], { box: 2 }); word(s, 130, 152, 'one row = one observation', { anchor: 'middle', fill: PURPLE }); },
     'time-series-data': function (s) { table(s, 42, 30, ['person', 'year', 'wage', 'educ'], [['A', 2022, 21, 12], ['A', 2023, 22, 12], ['A', 2024, 24, 12], ['A', 2025, 25, 13], ['A', 2026, 27, 14]], { hl: [1] }); },
     'panel-data': function (s) { table(s, 42, 22, ['person', 'year', 'wage', 'educ'], [['A', 2024, 24, 12], ['A', 2025, 25, 13], ['A', 2026, 27, 14], ['B', 2024, 31, 16], ['B', 2025, 33, 16], ['B', 2026, 34, 16]], { hl: [0, 1] }); },
@@ -834,6 +841,103 @@
   }
 
   /* ---------- home ---------- */
+  /* ---------- quiz ---------- */
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function blanked(c) {                                    // the definition with the concept's own name hidden; math is left alone
+    var names = [c.name.replace(/^Assumption: /, '')].concat((c.synonyms || []).filter(function (n) { return n.length > 5; })).sort(function (a, b) { return b.length - a.length; });
+    return c.definition.split(/(\$[^$]*\$)/).map(function (part) {
+      if (part.charAt(0) === '$') return part;
+      names.forEach(function (n) { part = part.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(es|s)?', 'gi'), '\u2581\u2581\u2581\u2581\u2581'); });
+      return part;
+    }).join('');
+  }
+  function nearest(c, pool, n, ok) {                        // wrong answers from the same or the nearest weeks
+    var cand = shuffle(pool.filter(function (o) { return o.id !== c.id && ok(o); })).sort(function (a, b) { return Math.abs(a.week - c.week) - Math.abs(b.week - c.week); });
+    return shuffle(cand.slice(0, Math.max(n, 6))).slice(0, n);
+  }
+  function askable(o) { var f = o.formula && o.formula[0]; return !!f && f.length >= 12 && /=|\\sim|\\ge|\\le|<|>|\\to|\\Rightarrow/.test(f); }   // a formula that is more than a bare symbol
+  var QTYPES = [['define', 'Name the concept'], ['formula', 'Pick the formula'], ['explain', 'Explain it yourself']];
+  function quiz(data) {
+    var weeks = {}, types = { define: true, formula: true, explain: true }, len = 10, all = data.concepts;
+    function setup() {
+      app.innerHTML = ''; app.appendChild(el('h1', { text: 'Quiz' }));
+      app.appendChild(el('p', { class: 'ef-note', text: 'Pick the weeks and the kinds of question. Nothing is saved or sent anywhere.' }));
+      var wrow = el('div', { class: 'ef-tools' }, [el('span', { class: 'ef-label', text: 'Week' })]), trow = el('div', { class: 'ef-tools' }, [el('span', { class: 'ef-label', text: 'Question' })]), lrow = el('div', { class: 'ef-tools' }, [el('span', { class: 'ef-label', text: 'Length' })]);
+      var wAll = el('button', { class: 'ef-chip on', type: 'button', text: 'All' }), wb = [];
+      function paintWeeks() { var any = Object.keys(weeks).length; wAll.className = 'ef-chip' + (any ? '' : ' on'); wb.forEach(function (b) { b.className = 'ef-chip' + (weeks[b.textContent] ? ' on' : ''); }); count(); }
+      wAll.onclick = function () { weeks = {}; paintWeeks(); }; wrow.appendChild(wAll);
+      all.map(function (c) { return c.week; }).filter(function (w, i, a) { return a.indexOf(w) === i; }).sort(function (a, b) { return a - b; }).forEach(function (w) {
+        var b = el('button', { class: 'ef-chip', type: 'button', text: String(w) }); b.onclick = function () { if (weeks[w]) delete weeks[w]; else weeks[w] = true; paintWeeks(); }; wb.push(b); wrow.appendChild(b);
+      });
+      QTYPES.forEach(function (t) { var b = el('button', { class: 'ef-chip on', type: 'button', text: t[1] }); b.onclick = function () { types[t[0]] = !types[t[0]]; b.className = 'ef-chip' + (types[t[0]] ? ' on' : ''); count(); }; trow.appendChild(b); });
+      var lb = [5, 10, 20].map(function (n) { var b = el('button', { class: 'ef-chip' + (n === len ? ' on' : ''), type: 'button', text: n + ' questions' }); b.onclick = function () { len = n; lb.forEach(function (o) { o.className = 'ef-chip' + (o === b ? ' on' : ''); }); }; lrow.appendChild(b); return b; });
+      var go = el('button', { class: 'ef-btn', type: 'button', text: 'Start the quiz' }), info = el('p', { class: 'ef-note' });
+      function pool() { var any = Object.keys(weeks).length; return all.filter(function (c) { return !any || weeks[c.week]; }); }
+      function count() { var n = pool().length, t = QTYPES.some(function (q) { return types[q[0]]; }); info.textContent = n + ' concepts in the selected weeks.' + (n < 4 ? ' A quiz needs at least four, so add another week.' : '') + (t ? '' : ' Choose at least one kind of question.'); go.disabled = !t || n < 4; }
+      go.onclick = function () { run(build(pool(), len)); };
+      app.appendChild(el('section', { class: 'ef-card ef-quiz' }, [wrow, trow, lrow, info, go])); count();
+    }
+    function build(pool, n) {
+      var on = QTYPES.map(function (q) { return q[0]; }).filter(function (t) { return types[t]; });
+      return shuffle(pool).slice(0, n).map(function (c, i) {
+        var ok = on.filter(function (t) { return t !== 'formula' || askable(c); });
+        return { c: c, type: ok.length ? ok[i % ok.length] : 'explain', pool: pool };
+      });
+    }
+    function run(qs) {
+      var i = 0, marks = [];
+      function next() { i++; if (i < qs.length) show(); else done(); }
+      function show() {
+        var q = qs[i], c = q.c, card = el('section', { class: 'ef-card ef-quiz' }), fb = el('div', { class: 'ef-fb' });
+        app.innerHTML = ''; app.appendChild(el('h1', { text: 'Quiz' }));
+        card.appendChild(el('div', { class: 'ef-label', text: 'Question ' + (i + 1) + ' of ' + qs.length + ' \u00b7 week ' + c.week }));
+        function finish(mark, text) {
+          marks[i] = mark; fb.innerHTML = '';
+          if (text) fb.appendChild(el('p', { class: 'ef-verdict ' + (mark === 1 ? 'right' : 'wrong'), text: text }));
+          fb.appendChild(el('div', { class: 'ef-tools' }, [el('a', { class: 'ef-chip', href: url(c.id), target: '_blank', rel: 'noopener', text: 'Open the page for ' + c.name }), (function () { var b = el('button', { class: 'ef-btn', type: 'button', text: i + 1 < qs.length ? 'Next question' : 'See the results' }); b.onclick = next; return b; })()]));
+        }
+        if (q.type === 'explain') {
+          card.appendChild(el('h2', { text: 'Explain \u201c' + c.name + '\u201d in your own words.' }));
+          var ta = el('textarea', { 'aria-label': 'Your explanation' }), btn = el('button', { class: 'ef-btn', type: 'button', text: 'Compare with the definition' }), box = el('div', { class: 'ef-hidden', text: 'Hidden until an attempt is submitted' });
+          btn.onclick = function () {
+            if (!ta.value.trim()) { box.className = 'ef-hidden alert'; box.textContent = 'Write an attempt first. It does not have to be right.'; return; }
+            box.className = 'ef-def'; box.textContent = c.definition; math(box); btn.disabled = true; ta.readOnly = true;
+            fb.appendChild(el('p', { class: 'ef-note', text: 'How close were you?' }));
+            fb.appendChild(el('div', { class: 'ef-tools' }, [['I had it', 1], ['Partly', 0.5], ['I missed it', 0]].map(function (m) { var b = el('button', { class: 'ef-chip', type: 'button', text: m[0] }); b.onclick = function () { finish(m[1], null); }; return b; })));
+          };
+          card.appendChild(ta); card.appendChild(btn); card.appendChild(box);
+        } else {
+          var isF = q.type === 'formula', wrong = nearest(c, q.pool.filter(function (o) { return !isF || askable(o); }).length >= 6 ? q.pool : all, 3, function (o) { return isF ? (askable(o) && o.formula[0] !== c.formula[0]) : true; }), opts = el('div', { class: 'ef-opts' });
+          if (isF) card.appendChild(el('h2', { text: 'Which formula goes with \u201c' + c.name + '\u201d?' }));
+          else { card.appendChild(el('h2', { text: 'Which concept is this?' })); var d = el('p', { class: 'ef-def', text: blanked(c) }); math(d); card.appendChild(d); }
+          shuffle([c].concat(wrong)).forEach(function (o) {
+            var b = el('button', { class: 'ef-opt', type: 'button' }, [isF ? tex(o.formula[0], false) : el('span', { text: o.name })]);
+            b.onclick = function () {
+              Array.prototype.forEach.call(opts.children, function (x) { x.disabled = true; }); if (o.id === c.id) b.className = 'ef-opt right'; else { b.className = 'ef-opt wrong'; Array.prototype.forEach.call(opts.children, function (x) { if (x.dataset.id === c.id) x.className = 'ef-opt right'; }); }
+              finish(o.id === c.id ? 1 : 0, o.id === c.id ? 'Correct.' : (isF ? 'Not this one. The formula for ' + c.name + ' is marked.' : 'Not this one. It is ' + c.name + '.'));
+            };
+            b.dataset.id = o.id; opts.appendChild(b);
+          });
+          card.appendChild(opts);
+        }
+        card.appendChild(fb); app.appendChild(card);
+      }
+      function done() {
+        var total = marks.reduce(function (a, b) { return a + b; }, 0), missed = qs.filter(function (q, k) { return marks[k] < 1; });
+        app.innerHTML = ''; app.appendChild(el('h1', { text: 'Quiz results' }));
+        var card = el('section', { class: 'ef-card ef-quiz' }, [el('h2', { text: (Math.round(total * 10) / 10) + ' out of ' + qs.length }), el('p', { class: 'ef-note', text: 'Choice questions are marked for you; explanations count as you rated them (\u201cpartly\u201d is half).' })]);
+        var ul = el('ul', { class: 'ef-results' }); qs.forEach(function (q, k) { ul.appendChild(el('li', {}, [el('span', { class: 'ef-mark ' + (marks[k] === 1 ? 'right' : 'wrong'), text: marks[k] === 1 ? 'Right' : marks[k] === 0.5 ? 'Partly' : 'Missed' }), el('a', { href: url(q.c.id), text: q.c.name }), el('span', { class: 'ef-note', text: ' \u00b7 ' + QTYPES.filter(function (t) { return t[0] === q.type; })[0][1].toLowerCase() })])); });
+        card.appendChild(ul);
+        var again = el('button', { class: 'ef-btn', type: 'button', text: 'New quiz' }); again.onclick = setup;
+        var tools = el('div', { class: 'ef-tools' }, [again]);
+        if (missed.length) { var retry = el('button', { class: 'ef-chip', type: 'button', text: 'Retry the ' + missed.length + ' I did not get' }); retry.onclick = function () { run(shuffle(missed)); }; tools.appendChild(retry); }
+        card.appendChild(tools); app.appendChild(card);
+      }
+      show();
+    }
+    setup();
+  }
+
   function landing(data) {
     app.innerHTML = '';
     var eg = data.byId['slope-parameter'] ? 'slope-parameter' : data.concepts[0].id;
@@ -841,7 +945,7 @@
       ['Browse', 'Find a concept', ['By week of the syllabus', 'By Wooldridge chapter', 'By centrality to course learning: fundamental, core, niche', 'Search by name or symbol'], BASE + 'browse/', 'Browse the concepts'],
       ['Concept page', 'One concept, three views', ['Definition in words', 'Formula', 'Graphical interpretation', 'Where do we apply this concept?', 'Try (and fail) as the key method for learning'], url(eg), 'See an example: ' + data.byId[eg].name.toLowerCase()],
       ['Metrics map', 'How concepts connect', ['Full graph of each concept with visual links', 'Filtered map by link or week', 'Exercise: try to place the links yourself, then compare to the actual map'], BASE + 'map/', 'Open the map'],
-      ['Quiz', 'Retrieval practice', ['Fill in the formula', 'Fill in the definition', 'Type your explanation', 'Review one chapter or one week in the course'], null, 'Coming soon']
+      ['Quiz', 'Retrieval practice', ['Name the concept from its definition', 'Pick the formula', 'Type your explanation, then compare', 'Review one week or several'], BASE + 'quiz/', 'Start a quiz']
     ];
     app.appendChild(el('div', { class: 'ef-home' }, cards.map(function (c) {
       var ul = el('ul', {}, c[2].map(function (t) { return el('li', { text: t }); }));
@@ -856,6 +960,7 @@
     if (KIND === 'landing') landing(data);
     else if (KIND === 'home') home(data);
     else if (KIND === 'map') map(data);
+    else if (KIND === 'quiz') quiz(data);
     else concept(data, body.dataset.concept);
   }
   function boot() {

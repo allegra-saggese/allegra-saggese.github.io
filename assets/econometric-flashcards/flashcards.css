@@ -70,3 +70,10 @@ a.ef-chip,button.ef-chip{cursor:pointer;font-family:inherit}a.ef-chip:hover,butt
 .ef-table .hl{background:var(--accent);color:var(--purple);font-weight:700}
 .ef-vec{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:22px}.ef-vec i{color:var(--purple)}
 .ef-vecbody{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border-left:2.5px solid var(--purple);border-right:2.5px solid var(--purple);border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:var(--purple)}
+
+/* quiz */
+.ef-quiz{max-width:780px}.ef-quiz h2{font-size:21px;margin:0}.ef-quiz .ef-tools{margin:0}.ef-btn:disabled{opacity:.45;cursor:default}
+.ef-opts{display:grid;gap:8px}.ef-opt{text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--text);cursor:pointer;overflow-x:auto}.ef-opt:hover:not(:disabled){border-color:var(--primary)}.ef-opt:disabled{cursor:default}
+.ef-opt.right{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);background:#F3E8F4}.ef-opt.wrong{border-color:var(--alert);background:var(--peach)}
+.ef-verdict{margin:4px 0;font-weight:600}.ef-verdict.right{color:var(--purple)}.ef-verdict.wrong{color:var(--alert)}
+.ef-results{list-style:none;padding:0;margin:0;display:grid;gap:6px}.ef-mark{display:inline-block;min-width:58px;font-size:12px;font-weight:600}.ef-mark.right{color:var(--purple)}.ef-mark.wrong{color:var(--alert)}
