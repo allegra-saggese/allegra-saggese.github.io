@@ -20,7 +20,7 @@
 <noscript><p>This page needs JavaScript to show the concept.</p></noscript>
 </main>
 <footer class="ef-foot">
-<p>We keep the regression function linear in the parameters. Regressions that are nonlinear in the parameters, and non-parametric regressions, exist but are beyond the scope of this course.</p>
+{% if page.kind == 'landing' %}<p>We keep the regression function linear in the parameters. Regressions that are nonlinear in the parameters, and non-parametric regressions, exist but are beyond the scope of this course.</p>{% endif %}
 <p>Sources: Laura Giuliano's ECON 113 lecture notes and slides; Ariel Zucker's ECON 113 lecture slides; J. M. Wooldridge, <em>Introductory Econometrics: A Modern Approach</em> (2012 edition), cited by section and page on each concept.</p>
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
