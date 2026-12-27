@@ -93,7 +93,7 @@ Baseline used for comparison: initial import commit on `2025-01-25` (`e5ced30`),
 ## Maintenance Notes (for future updates)
 
 ### 1) Update the CV
-1. Add the new CV PDF to `/files/` (the current file is `06-26-saggese-CV.pdf`; update the links in `_pages/index.md` and `_data/navigation.yml`).
+1. Add the new CV PDF to `/files/` (the current file is `Saggese-2027-CV.pdf`; update the links in `_pages/index.md` and `_data/navigation.yml`).
 1. Update the homepage CV link in `/_pages/index.md`.
 1. Search for old CV filenames and replace any remaining references:
    ```bash

@@ -11,7 +11,7 @@ locale                   : "en-US"
 title                    : "Allegra Saggese"
 title_separator          : "-"
 name                     : &name "Allegra Saggese"
-description              : &description "Economics PhD student at UC Santa Cruz studying firms, mining and the environment in developing economies."
+description              : &description "Economics PhD candidate at UC Santa Cruz studying firms, mining and the environment in developing economies."
 url                      : https://allegra-saggese.github.io # the base hostname & protocol for your site e.g. "https://[your GitHub username].github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
 repository               : "allegra-saggese/allegra-saggese.github.io"
@@ -24,7 +24,7 @@ author:
   avatar           : "2019-headshot.png"
   #name             : "Your Sidebar Name"
   pronouns         : # example: "she/her"  
-  bio              : "PhD student, economics<br>UC Santa Cruz"
+  bio              : "PhD candidate, economics<br>UC Santa Cruz"
   #location         : " "
   employer         : 
   uri              : # URL
@@ -294,6 +294,15 @@ defaults:
       layout: econometric-flashcards
       sitemap: false
       author_profile: false
+  # Draft paper PDFs (kept out of the sitemap; still reachable by direct link)
+  - scope:
+      path: "files/saggese-second-year-paper-2026-10.pdf"
+    values:
+      sitemap: false
+  - scope:
+      path: "files/saggese-gender-work-final.pdf"
+    values:
+      sitemap: false
 
 
 # Sass/SCSS

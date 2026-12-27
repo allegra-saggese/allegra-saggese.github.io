@@ -4,28 +4,34 @@ layout: single
 author_profile: true
 recent_photos:
   - image_path: "about-gallery/00006455 (1).jpg"
-    alt: "Recent photo 0"
+    alt: "Sea stack and cliffs along a rocky coastline"
+    caption: "Davenport, CA"
   - image_path: about-gallery/IMG_2013.JPG
-    alt: "Recent photo 1"
+    alt: "Seals resting on a sandy shore above the surf"
+    caption: "Cape Cross, Namibia"
   - image_path: about-gallery/IMG_4314.JPG
-    alt: "Recent photo 2"
+    alt: "Bird taking flight over a grassy wetland"
+    caption: "Okavango Delta, Botswana"
   - image_path: about-gallery/IMG_6528.JPG
-    alt: "Recent photo 3"
+    alt: "Kelp washed up on a sandy beach"
+    caption: "Half Moon Bay, CA"
   - image_path: about-gallery/IMG_6789.JPG
-    alt: "Recent photo 4"
+    alt: "Surfers and a breaking wave at sunset"
+    caption: "West Cliff, CA"
   - image_path: about-gallery/IMG_7359.JPG
-    alt: "Recent photo 5"
+    alt: "Whale surfacing and spouting on calm water"
+    caption: "Whidbey Island, WA"
 redirect_from: 
   - /about/
   - /about.html
 ---
 
 <div class="home-intro">
-<p>Welcome to my site. I am a current PhD student in the Economics Department at <a href="https://economics.ucsc.edu/">UC Santa Cruz</a>. Previously I was a Policy Economist at the <a href="https://www.theigc.org/people/allegra-saggese">International Growth Center</a> and Research Assistant in the <a href="https://www.lse.ac.uk/economics">Department of Economics at LSE</a>. From 2019-2021, I worked at <a href="https://www.mckinsey.com/capabilities/sustainability/how-we-help-clients">McKinsey & Company</a>. I hold an MSc in <a href="https://www.lse.ac.uk/geography-and-environment">Environmental Economics and Climate Change</a> from the LSE and a BS in Environmental Economics and Policy and BA in Rhetoric from UC Berkeley.</p>
+<p>Welcome to my site. I am a PhD candidate in the Economics Department at <a href="https://economics.ucsc.edu/">UC Santa Cruz</a>. Previously I was a Policy Economist at the <a href="https://www.theigc.org/people/allegra-saggese">International Growth Centre</a> and Research Assistant in the <a href="https://www.lse.ac.uk/economics">Department of Economics at LSE</a>. From 2019-2021, I worked at <a href="https://www.mckinsey.com/capabilities/sustainability/how-we-help-clients">McKinsey & Company</a>. I hold an MSc in <a href="https://www.lse.ac.uk/geography-and-environment">Environmental Economics and Climate Change</a> from the LSE and a BS in Environmental Economics and Policy and BA in Rhetoric from UC Berkeley.</p>
 
 <p>I study firms, mines and environmental issues in developing economies. I use spatial and micro-level data to inform my work.</p>
 
-<p>Find my CV <a href="/files/06-26-saggese-CV.pdf">here</a>.</p>
+<p>Find my CV <a href="/files/Saggese-2027-CV.pdf">here</a>.</p>
 
 {% assign latest_blog = site.talks | sort: "date" | where_exp: "item", "item.link != nil" | last %}
 {% if latest_blog %}<p>&rarr; <em><a href="{{ latest_blog.link }}" style="color: #E91E8C;">New: {{ latest_blog.title }} [{{ latest_blog.date | date: "%B %Y" }}]</a></em></p>{% endif %}
@@ -41,10 +47,14 @@ redirect_from:
     border-radius: 10px; scrollbar-width: none;
   }
   .carousel__track::-webkit-scrollbar { display: none; }
-  .carousel__slide { flex: 0 0 100%; scroll-snap-align: center; }
+  .carousel__slide { flex: 0 0 100%; position: relative; scroll-snap-align: center; }
   .carousel__slide a { display: block; border: 0; }
   .carousel__slide img {
     width: 100%; height: 460px; object-fit: cover; display: block; cursor: zoom-in;
+  }
+  .carousel__caption {
+    position: absolute; left: 0; bottom: 0; padding: 0.35em 0.8em; font-size: 0.75em;
+    background: rgba(249,246,240,0.85); color: #011627; border-top-right-radius: 8px;
   }
   .carousel__btn {
     position: absolute; top: 50%; transform: translateY(-50%);
@@ -70,6 +80,7 @@ redirect_from:
       <a href="{{ img.image_path | uri_escape | prepend: '/images/' | prepend: base_path }}" class="image-popup">
         <img src="{{ img.image_path | uri_escape | prepend: '/images/' | prepend: base_path }}" alt="{{ img.alt }}" loading="lazy">
       </a>
+      {% if img.caption and img.caption != "" %}<div class="carousel__caption">{{ img.caption }}</div>{% endif %}
     </div>
     {% endfor %}
   </div>
