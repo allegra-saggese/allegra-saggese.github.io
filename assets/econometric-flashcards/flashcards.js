@@ -563,6 +563,48 @@
       word(s, 96, 58, 'small effect,', { fill: PURPLE }); word(s, 96, 69, 'statistically significant', { fill: PURPLE }); word(s, 154, 128, 'large effect, not statistically significant', { anchor: 'middle', fill: OLIVE }); lab(s, 248, 164, '\u03b2', { anchor: 'end', size: 13, hats: [0] });
     },
     'testing-equality-of-two-coefficients': function (s) { bellH(s, 130, 32, 100, 150); hax(s, 150); vdash(s, 130, 46, 150, MUTED); tick(s, 130, 150, '0', { upright: true, size: 10 }); dot(s, 130 + 32 * 1.4, 150, 4.5, PURPLE); lab(s, 244, 180, '\u03b2\u2081 \u2212 \u03b2\u2082', { anchor: 'end', size: 13, hats: [0, 5] }); word(s, 130 + 32 * 1.4, 170, 'estimate', { anchor: 'middle', fill: PURPLE }); },
+    'assumption-linear-in-parameters': function (s) {
+      var P = pane(s, 0), Q = pane(s, 1), ALERT = '#471100';
+      function path(X, Y, f, a, b, stroke) { var d = '', i, x; for (i = 0; i <= 50; i++) { x = a + (b - a) * i / 50; d += (i ? ' L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); } s.appendChild(sv('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': 2.4 })); }
+      path(P.X, P.Y, function (x) { return 1 + 0.55 * x; }, 0.3, 10, OLIVE); path(P.X, P.Y, function (x) { return 3.2 + 2.6 * Math.log(x); }, 0.35, 10, PURPLE);
+      lab(s, P.X(4.6), P.Y(2.2), '\u03b2\u2080 + \u03b2\u2081x', { size: 10, fill: OLIVE }); lab(s, P.X(2.3), P.Y(8.9), '\u03b2\u2080 + \u03b2\u2081ln(x)', { size: 10, fill: PURPLE });
+      path(Q.X, Q.Y, function (x) { return 1 / (0.11 + 0.09 * x); }, 0.3, 10, ALERT); lab(s, Q.X(3.4), Q.Y(5.6), '1/(\u03b2\u2080 + \u03b2\u2081x)', { size: 10, fill: ALERT });
+      word(s, P.x0 + 49, 178, 'linear in parameters', { anchor: 'middle', size: 9.5, fill: PURPLE }); word(s, Q.x0 + 49, 178, 'not linear in parameters', { anchor: 'middle', size: 9.5, fill: ALERT });
+    },
+    'method-of-moments': function (s) {
+      var cx = 84, sd = 24, h = 92, base = 150, ym = base - h * Math.exp(-0.5);
+      bellH(s, cx, sd, h, base, MUTED, 2.2); hax(s, base, 14, 154); vdash(s, cx, base - h, base, PURPLE); tick(s, cx, base, '\u03bc', { fill: PURPLE, size: 12 });
+      arrow(s, cx + 2, ym, cx + sd - 1, ym, OLIVE); arrow(s, cx + sd - 2, ym, cx + 1, ym, OLIVE); lab(s, cx + sd / 2, ym - 5, '\u03c3', { fill: OLIVE, size: 12, anchor: 'middle' }); lab(s, 150, 164, 'y', { size: 11, anchor: 'end' });
+      word(s, 166, 30, 'population', { size: 9 }); word(s, 250, 30, 'sample', { size: 9, anchor: 'end' });
+      [['first moment', 'E(y) = \u03bc', '\u0233', PURPLE, 44], ['second moment', 'Var(y) = \u03c3\u00b2', 's\u00b2', OLIVE, 92]].forEach(function (v) {
+        word(s, 166, v[4], v[0], { size: 9, fill: v[3] }); lab(s, 166, v[4] + 16, v[1], { size: 11, fill: v[3] }); arrow(s, 224, v[4] + 12, 236, v[4] + 12, v[3]); lab(s, 250, v[4] + 16, v[2], { size: 13, fill: v[3], anchor: 'end' });
+      });
+    },
+    'mean-independence': function (s) {
+      [['independent', '', 0], ['mean independent,', 'not independent', 1], ['not mean', 'independent', 2]].forEach(function (v, k) {
+        var x0 = 16 + 83 * k, r = rng(4 + k), X = function (t) { return x0 + 6.6 * t; }, Y = function (u) { return 92 - 12 * u; }, m = function (t) { return v[2] === 2 ? 0.55 * (t - 5) : 0; }, b, i, x, e, pts, avg;
+        ln(s, x0, 34, x0, 150); ln(s, x0, 150, x0 + 70, 150); lab(s, x0 + 70, 161, 'x', { size: 10, anchor: 'end' }); lab(s, x0 + 4, 42, 'u', { size: 10 });
+        for (b = 0; b < 5; b++) {                                   // five slices of x, each centred on its mean so the line visibly runs through the middle of the points
+          pts = []; avg = 0;
+          for (i = 0; i < 9; i++) { x = 0.6 + 1.84 * (b + r()); e = (v[2] === 1 ? 0.04 + 0.3 * x : 0.8) * noise(r); pts.push([x, e]); avg += e / 9; }
+          pts.forEach(function (q) { var u = m(q[0]) + q[1] - avg; if (Y(u) > 38 && Y(u) < 146) dot(s, X(q[0]), Y(u), 2, MUTED, 0.7); });
+        }
+        ln(s, X(0.3), Y(m(0.3)), X(10.2), Y(m(10.2)), PURPLE, 2.6);
+        word(s, x0 + 35, 173, v[0], { anchor: 'middle', size: 9, fill: v[2] === 2 ? '#471100' : PURPLE }); if (v[1]) word(s, x0 + 35, 184, v[1], { anchor: 'middle', size: 9, fill: v[2] === 2 ? '#471100' : PURPLE });
+      });
+      ln(s, 60, 15, 78, 15, PURPLE, 2.6); word(s, 84, 18, 'mean of u at each value of x', { fill: PURPLE, size: 10 });
+    },
+    'sample-variance': function (s) {
+      var cx = 130, sx = 21, base = 150, h = 120;
+      [[0, 1, OLIVE, 2.2], [0, 0.2, PURPLE, 2.6]].forEach(function (v) {
+        var sd = Math.sqrt(v[1]); curve(s, function (z) { return Math.exp(-(z - v[0]) * (z - v[0]) / (2 * v[1])) / Math.sqrt(2 * Math.PI * v[1]); }, Math.max(-5, v[0] - 4.5 * sd), Math.min(5, v[0] + 4.5 * sd), cx, sx, base, h, v[2], null, v[3]);
+      });
+      hax(s, base, 20, 240); [-4, -2, 0, 2, 4].forEach(function (t) { tick(s, cx + sx * t, base, (t < 0 ? '\u2212' : '') + Math.abs(t), { upright: true, size: 8 }); }); lab(s, 246, 166, 'y', { size: 12, anchor: 'end' });
+      [[0, '0.2', PURPLE], [0, '1.0', OLIVE]].forEach(function (v, i) {
+        var y = 28 + 15 * i, t = '\u03bc = ' + v[0] + ', \u03c3\u00b2 = ' + v[1];
+        ln(s, 158, y - 3, 172, y - 3, v[2], 2.6); lab(s, 177, y, t, { size: 10, hats: [0, t.indexOf('\u03c3')] });
+      });
+    },
     'joint-distribution': function (s) {
       s.appendChild(sv('rect', { x: 34, y: 40 + 17 * 3, width: 192, height: 17, fill: LILAC, 'fill-opacity': 0.75 }));
       table(s, 34, 40, ['', 'y = 0', 'y = 1', 'f(x)'], [['x = 0', '0.30', '0.10', '0.40'], ['x = 1', '0.20', '0.40', '0.60'], ['f(y)', '0.50', '0.50', '1']], { hl: [3], cw: 48 });
